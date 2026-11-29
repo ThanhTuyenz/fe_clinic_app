@@ -69,10 +69,6 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = ({
           autoCorrect={false}
           maxLength={200}
         />
-        {isLoading ? (
-          <ActivityIndicator size="small" color="#64748b" style={{ marginRight: 4 }} />
-        ) : null}
-
         {value ? (
           <TouchableOpacity
             onPress={() => onChangeText('')}
@@ -100,7 +96,7 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = ({
                 Kết quả tìm kiếm gợi ý
               </Text>
             </View>
-            {isLoading && (
+            {isLoading && hasResults && (
               <Text className="text-[10px] text-slate-400 font-medium">Đang tìm...</Text>
             )}
           </View>

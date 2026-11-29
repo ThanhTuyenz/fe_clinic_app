@@ -1,5 +1,5 @@
 import React from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { formatCurrencyVi } from '../../utils/date'
@@ -59,16 +59,18 @@ export const PackageCard: React.FC<PackageCardProps> = ({
   onPress,
   onDetailPress,
 }) => {
+  const { width: screenWidth } = useWindowDimensions()
+  const cardWidth = Math.min(220, Math.max(145, Math.floor((screenWidth - 62) / 2)))
   const imgSrc = image || getPackageImage(name, specialtyName)
   const handleDetail = onDetailPress || onPress
 
   return (
     <View
-      className="w-64 bg-white rounded-lg border border-slate-200/90 shadow-2xs overflow-hidden mr-3.5 justify-between"
-      style={{ width: 180 }}
+      className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden justify-between"
+      style={{ width: cardWidth, marginRight: 22 }}
     >
       {/* Ảnh bìa + Floating Badge nếu có */}
-      <TouchableOpacity activeOpacity={0.9} onPress={handleDetail} className="h-32 w-full bg-slate-100 relative">
+      <TouchableOpacity activeOpacity={0.9} onPress={handleDetail} className="h-24 w-full bg-slate-100 relative">
         <Image
           source={{ uri: imgSrc }}
           style={{ width: '100%', height: '100%' }}
@@ -77,7 +79,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
         />
         {badge && (
           <View
-            className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded border flex-row items-center shadow-2xs ${badge.bg}`}
+            className={`absolute top-2 left-2 px-2 py-0.5 rounded border flex-row items-center shadow-2xs ${badge.bg}`}
           >
             {badge.icon && (
               <Ionicons
@@ -101,36 +103,36 @@ export const PackageCard: React.FC<PackageCardProps> = ({
       </TouchableOpacity>
 
       {/* Nội dung thông tin */}
-      <View className="p-4 justify-between">
+      <View className="p-3 justify-between">
         <TouchableOpacity activeOpacity={0.8} onPress={handleDetail}>
-          <View style={{ minHeight: 40, justifyContent: 'flex-start' }}>
-            <Text numberOfLines={2} className="text-sm font-extrabold text-slate-900 leading-snug">
+          <View style={{ minHeight: 36, justifyContent: 'flex-start' }}>
+            <Text numberOfLines={2} className="text-[13px] font-extrabold text-slate-900 leading-[18px]">
               {name}
             </Text>
           </View>
 
-          <View style={{ minHeight: 34, justifyContent: 'flex-start', marginTop: 3 }}>
-            <Text numberOfLines={2} className="text-xs text-slate-500 leading-relaxed">
+          <View style={{ minHeight: 30, justifyContent: 'flex-start', marginTop: 3 }}>
+            <Text numberOfLines={2} className="text-[11px] text-slate-500 leading-4">
               {description || (specialtyName ? `Chuyên khoa ${specialtyName}` : 'Tầm soát sức khỏe chuyên sâu')}
             </Text>
           </View>
         </TouchableOpacity>
 
         {/* Giá & Cụm nút hành động (Chi tiết & Đặt khám) */}
-        <View className="mt-3 pt-2.5 border-t border-slate-100">
-          <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-xs text-slate-400 font-medium">
+        <View className="mt-2 pt-2 border-t border-slate-100">
+          <View className="flex-row items-center justify-between mb-2">
+            <Text numberOfLines={1} className="flex-1 mr-2 text-[11px] text-slate-400 font-medium">
               {specialtyName || 'Chi phí trọn gói'}
             </Text>
-            <Text className="text-sm text-slate-800">{formatCurrencyVi(price)}</Text>
+            <Text className="text-[13px] font-bold text-slate-800">{formatCurrencyVi(price)}</Text>
           </View>
 
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={onPress}
-            className="w-full bg-primary-600 active:bg-primary-800 py-2.5 rounded-lg items-center justify-center shadow-2xs"
+            className="w-full bg-primary-600 active:bg-primary-800 py-2 rounded-lg items-center justify-center shadow-2xs"
           >
-            <Text className="text-xs text-white">Đặt khám</Text>
+            <Text className="text-xs font-semibold text-white">Đặt khám</Text>
           </TouchableOpacity>
         </View>
       </View>
