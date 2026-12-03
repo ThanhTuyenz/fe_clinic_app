@@ -1,5 +1,5 @@
 import React from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Text, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { Doctor } from '../../types/doctor'
 import { formatCurrencyVi } from '../../utils/date'
@@ -66,31 +66,35 @@ export const DoctorCard: React.FC<DoctorCardProps> = ({ doctor, onSelect }) => {
   const years = doctor.experience_years || (doctor as any).experienceYears
   const rating = Number((doctor as any).ratingAverage ?? (doctor as any).rating ?? 0)
   const avatar = doctor.avatar || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&auto=format&fit=crop&q=80'
+  const { width: screenWidth } = useWindowDimensions()
 
   return (
-    <View className="mr-4 w-[280px] justify-between rounded-lg border border-slate-200 bg-white p-4">
+    <View
+      className="mr-4 justify-between rounded-lg border border-slate-200 bg-white p-2.5"
+      style={{ width: Math.max(150, (screenWidth - 56) / 2) }}
+    >
       <View>
         <View className="flex-row items-center">
-          <Image source={{ uri: avatar }} style={{ width: 64, height: 64, borderRadius: 32 }} contentFit="cover" />
-          <View className="ml-3 min-w-0 flex-1">
-            <Text numberOfLines={1} className="text-[11px] font-bold uppercase text-emerald-700">{docSpecialty}</Text>
-            <Text numberOfLines={2} className="mt-1 text-sm font-bold leading-5 text-slate-900">{displayName}</Text>
-            <Text numberOfLines={1} className="mt-1 text-xs text-slate-500">
+          <Image source={{ uri: avatar }} style={{ width: 48, height: 48, borderRadius: 24 }} contentFit="cover" />
+          <View className="ml-2 min-w-0 flex-1">
+            <Text numberOfLines={1} className="text-[9px] font-bold uppercase text-emerald-700">{docSpecialty}</Text>
+            <Text numberOfLines={2} className="mt-0.5 text-[11px] font-bold leading-4 text-slate-900">{displayName}</Text>
+            <Text numberOfLines={1} className="mt-0.5 text-[9px] text-slate-500">
               {rating > 0 ? `★ ${rating.toFixed(1)} • ` : ''}
               {years ? `${years} năm kinh nghiệm` : 'Nhiều năm kinh nghiệm'}
             </Text>
           </View>
         </View>
-        <Text numberOfLines={2} className="mt-3 text-xs leading-5 text-slate-600">
+        <Text numberOfLines={2} className="mt-2 text-[10px] leading-4 text-slate-600">
           {doctor.bio || 'Bác sĩ chuyên khoa có nhiều năm kinh nghiệm trong thăm khám và điều trị.'}
         </Text>
       </View>
-      <View className="mt-4 flex-row items-center justify-between border-t border-slate-100 pt-3">
+      <View className="mt-2.5 flex-row items-center justify-between border-t border-slate-100 pt-2">
         <View>
           <Text className="text-[11px] text-slate-400">Giá khám từ</Text>
-          <Text className="mt-1 text-base font-extrabold text-slate-900">{formatCurrencyVi(fee || 300000)}</Text>
+          <Text className="mt-0.5 text-[12px] font-extrabold text-slate-900">{formatCurrencyVi(fee || 300000)}</Text>
         </View>
-        <TouchableOpacity onPress={() => onSelect(doctor)} className="rounded-lg bg-primary-600 px-4 py-2.5">
+        <TouchableOpacity onPress={() => onSelect(doctor)} className="rounded-lg bg-primary-600 px-2 py-2">
           <Text className="text-xs font-bold text-white">Đặt lịch ngay</Text>
         </TouchableOpacity>
       </View>

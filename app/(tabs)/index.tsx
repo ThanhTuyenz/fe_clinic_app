@@ -25,12 +25,8 @@ import {
   HomeServicesSection,
   HomeSearchBar,
   RecommendationSection,
-  SpecialtiesGridSection,
   ExplorePackagesSection,
   DoctorsSection,
-  FacilitiesSection,
-  ClinicStatsSection,
-  MedicalNewsSection,
 } from '../../src/components/home'
 export default function HomeScreen() {
   const router = useRouter()
@@ -54,7 +50,7 @@ export default function HomeScreen() {
   } = useQuery(homeDoctorsQuery)
 
   const recommendations = useHomeRecommendations(user?.id ? String(user.id) : undefined, isAuthenticated, sessionId, !authLoading)
-  const { profile: profileRecs, behavior: behaviorRecs, refetch: refetchRecs } = recommendations
+  const { behavior: behaviorRecs, refetch: refetchRecs } = recommendations
 
   const { data: unreadData, refetch: refetchNotifs } = useQuery({
     queryKey: ['unreadNotifications', user?.id],
@@ -165,20 +161,6 @@ export default function HomeScreen() {
         <HomeServicesSection />
 
         {/* Gợi ý theo hồ sơ và quan tâm gần đây dùng hai nguồn độc lập */}
-        {isAuthenticated && <RecommendationSection
-          source="profile"
-          packages={profileRecs.data?.packages || []}
-          isLoading={profileRecs.isLoading || recommendations.loadingProfiles}
-          onRefresh={recommendations.profileId ? recommendations.refresh : undefined}
-          refreshing={recommendations.refreshing}
-          error={Boolean(profileRecs.error || recommendations.refreshError || recommendations.profilesError)}
-          onRetry={() => { if (recommendations.profilesError) void recommendations.retryProfiles(); else void profileRecs.refetch() }}
-          profiles={recommendations.profiles}
-          profileId={recommendations.profileId}
-          onSelectProfile={recommendations.selectProfile}
-          trackingToken={profileRecs.data?.trackingToken}
-          onSelectPackage={handleSelectRecommendedPackage}
-        />}
         <RecommendationSection
           source="behavior"
           packages={behaviorRecs.data?.packages || []}
@@ -192,8 +174,6 @@ export default function HomeScreen() {
         />
 
         {/* 2. [Khối Điều hướng] Danh mục Chuyên khoa (Grid icon nhỏ gọn + Gói chuyên khoa) */}
-        <SpecialtiesGridSection />
-
         {/* 3. [Khối Khám phá] Gói khám nổi bật (Tabs: "Tổng quát" | "Xem gần đây") */}
         <ExplorePackagesSection />
 
@@ -207,9 +187,6 @@ export default function HomeScreen() {
         />
 
         {/* Khối cơ sở y tế & Thống kê */}
-        <FacilitiesSection />
-        <ClinicStatsSection />
-        <MedicalNewsSection />
       </ScrollView>
 
       {/* Modal Phương thức Đặt lịch */}

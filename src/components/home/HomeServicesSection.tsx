@@ -39,7 +39,7 @@ export function HomeServicesSection() {
             accessibilityLabel={service.title}
             activeOpacity={0.82}
             onPress={() => router.push(service.path as never)}
-            className="mb-3 w-[31.5%] items-center bg-transparent px-1 py-3.5"
+            className="mb-3 w-[32%] shrink-0 items-center bg-transparent px-0.5 py-3.5"
           >
             <View className="h-[62px] w-[62px] items-center justify-center rounded-[18px] border border-[#d2ead7] bg-white" style={{ shadowColor: service.iconColor, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 2 }}>
               <Ionicons name={service.icon} size={31} color={service.iconColor} />
