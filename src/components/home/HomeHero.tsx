@@ -21,7 +21,7 @@ export function HomeHero({
   children,
 }: HomeHeroProps) {
   return (
-    <View className="bg-[#f5faf7] pb-5">
+    <View className="bg-[#f1faf3] pb-5">
       <View className="flex-row items-center justify-between border-b border-slate-100 bg-white px-5 pb-2 pt-3">
         <View className="min-w-0 flex-1 flex-row items-center pr-3">
           <Image
