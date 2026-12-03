@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { RefreshControl, ScrollView } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -22,6 +22,7 @@ import { ScreenShell } from '../../src/components/common/ScreenShell'
 import { BookingMethodsModal } from '../../src/components/booking/BookingMethodsModal'
 import {
   HomeHero,
+  HomeServicesSection,
   HomeSearchBar,
   RecommendationSection,
   SpecialtiesGridSection,
@@ -45,7 +46,6 @@ export default function HomeScreen() {
   const [bookingModalVisible, setBookingModalVisible] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const refreshBusy = useRef(false)
-  const openBooking = useCallback(() => setBookingModalVisible(true), [])
   const { results: searchResults, isSearching, error: searchError, retry: retrySearch } = useSemanticSearch(searchQuery)
   const {
     data: doctors = [],
@@ -145,8 +145,6 @@ export default function HomeScreen() {
           unreadCount={unreadData?.unreadCount || 0}
           onNotificationsPress={() => router.push('/(tabs)/notifications')}
           onLoginPress={() => router.push('/(auth)/login')}
-          onBookNow={openBooking}
-          onViewPackages={() => router.push('/services')}
         >
           <HomeSearchBar
             embedded
@@ -164,6 +162,7 @@ export default function HomeScreen() {
             onFilterPress={() => router.push('/doctors')}
           />
         </HomeHero>
+        <HomeServicesSection />
 
         {/* Gợi ý theo hồ sơ và quan tâm gần đây dùng hai nguồn độc lập */}
         {isAuthenticated && <RecommendationSection
