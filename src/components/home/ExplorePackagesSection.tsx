@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { clinicHomepageQuery } from '../../queries/homeQueries'
 import { PackageCard } from './PackageCard'
+import { SectionHeading } from './SectionHeading'
 import { RECENTLY_VIEWED_KEY, type RecentlyViewedPackage } from '../../utils/recentlyViewedPackages'
 
 export const ExplorePackagesSection: React.FC = React.memo(() => {
@@ -36,25 +37,13 @@ export const ExplorePackagesSection: React.FC = React.memo(() => {
   const displayList = activeTab === 'general' ? generalPackages : recentPackages
 
   return (
-    <View className="mt-8 pt-1">
-      {/* Header Gói khám nổi bật */}
-      <View className="px-5 flex-row items-center justify-between mb-5">
-        <View className="flex-1 mr-2">
-          <Text className="text-base font-extrabold text-slate-900 tracking-tight">
-            Gói khám nổi bật
-          </Text>
-          <Text className="text-sm leading-5 text-slate-500 mt-2">
-            Tầm soát định kỳ toàn diện
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          onPress={() => router.push('/services')}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Text className="text-xs font-semibold text-primary-700">Xem tất cả</Text>
-        </TouchableOpacity>
-      </View>
+    <View className="border-t border-slate-200/80 bg-white pb-2 pt-8">
+      <SectionHeading
+        title="Gói khám nổi bật"
+        subtitle="Các gói tổng quát định kỳ và những gói bạn vừa xem tại VitaCare."
+        actionLabel="Xem tất cả gói"
+        onAction={() => router.push('/services')}
+      />
 
       {/* Tabs chuyển đổi: "Tổng quát" | "Xem gần đây" */}
       <View className="px-5 flex-row items-center gap-2 mb-6">

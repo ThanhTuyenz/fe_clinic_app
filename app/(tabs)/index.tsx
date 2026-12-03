@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useRef } from 'react'
-import { Alert, RefreshControl, ScrollView } from 'react-native'
+import { RefreshControl, ScrollView } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../../src/store/useAuthStore'
@@ -21,7 +21,7 @@ import { Doctor } from '../../src/types/doctor'
 import { ScreenShell } from '../../src/components/common/ScreenShell'
 import { BookingMethodsModal } from '../../src/components/booking/BookingMethodsModal'
 import {
-  HomeHeader,
+  HomeHero,
   HomeSearchBar,
   RecommendationSection,
   SpecialtiesGridSection,
@@ -31,8 +31,6 @@ import {
   ClinicStatsSection,
   MedicalNewsSection,
 } from '../../src/components/home'
-import { HomeQuickActions } from '../../src/components/home/HomeQuickActions'
-
 export default function HomeScreen() {
   const router = useRouter()
   const user = useAuthStore(state => state.user)
@@ -127,7 +125,7 @@ export default function HomeScreen() {
     <ScreenShell>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        className="flex-1 bg-slate-50/40"
+        className="flex-1 bg-white"
         style={{ flex: 1 }}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
         nestedScrollEnabled={true}
@@ -141,38 +139,31 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* Header & Search */}
-        <HomeHeader
+        <HomeHero
           patientName={patientName}
           isAuthenticated={isAuthenticated}
           unreadCount={unreadData?.unreadCount || 0}
           onNotificationsPress={() => router.push('/(tabs)/notifications')}
-          onAiChatPress={() => router.push('/(tabs)/ai-chat')}
           onLoginPress={() => router.push('/(auth)/login')}
-        />
-
-        <HomeSearchBar
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          isLoading={isSearching}
-          searchResults={searchResults}
-          error={searchError}
-          onRetry={() => void retrySearch()}
-          showDropdown={Boolean(searchQuery.trim().length >= 2)}
-          onSelectPackage={handleSelectSearchPackage}
-          onSelectDoctor={handleSelectSearchDoctor}
-          onSelectBranch={handleSelectSearchBranch}
-          onFilterPress={() => router.push('/doctors')}
-        />
-
-
-        <HomeQuickActions
-          onBookAtFacility={openBooking}
-          onVideoConsultation={() => Alert.alert('Gọi video với bác sĩ', 'Chưa kết nối màn hình.')}
-          onHealthPackages={() => Alert.alert('Gói khám sức khỏe', 'Chưa kết nối màn hình.')}
-          onAfterHoursBooking={() => Alert.alert('Đặt khám ngoài giờ', 'Chưa kết nối màn hình.')}
-          onBookingHistory={() => Alert.alert('Lịch sử đặt khám', 'Chưa kết nối màn hình.')}
-        />
+          onBookNow={openBooking}
+          onViewPackages={() => router.push('/services')}
+        >
+          <HomeSearchBar
+            embedded
+            placeholder="Mô tả triệu chứng, ví dụ tức ngực, mất ngủ..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            isLoading={isSearching}
+            searchResults={searchResults}
+            error={searchError}
+            onRetry={() => void retrySearch()}
+            showDropdown={Boolean(searchQuery.trim().length >= 2)}
+            onSelectPackage={handleSelectSearchPackage}
+            onSelectDoctor={handleSelectSearchDoctor}
+            onSelectBranch={handleSelectSearchBranch}
+            onFilterPress={() => router.push('/doctors')}
+          />
+        </HomeHero>
 
         {/* Gợi ý theo hồ sơ và quan tâm gần đây dùng hai nguồn độc lập */}
         {isAuthenticated && <RecommendationSection

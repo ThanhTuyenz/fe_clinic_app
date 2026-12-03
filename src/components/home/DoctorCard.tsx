@@ -62,57 +62,37 @@ export const DoctorCard: React.FC<DoctorCardProps> = ({ doctor, onSelect }) => {
     }
   }
 
-  const fee = doctor.consultation_fee ?? (doctor as any).consultationFee ?? doctor.price ?? 0
+  const fee = Number(doctor.consultation_fee ?? (doctor as any).consultationFee ?? doctor.price ?? 0)
+  const years = doctor.experience_years || (doctor as any).experienceYears
+  const rating = Number((doctor as any).ratingAverage ?? (doctor as any).rating ?? 0)
+  const avatar = doctor.avatar || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&auto=format&fit=crop&q=80'
 
   return (
-    <View
-      className="w-64 bg-white rounded-lg border border-slate-200/90 shadow-2xs overflow-hidden mr-3.5 justify-between"
-      style={{ width: 180 }}
-    >
-      {/* Ảnh bìa bác sĩ tràn viền */}
-      <View className="h-32 w-full bg-slate-100 relative">
-        <Image
-          source={{ uri: doctor.avatar }}
-          style={{ width: '100%', height: '100%' }}
-          contentFit="cover"
-          transition={200}
-        />
+    <View className="mr-4 w-[280px] justify-between rounded-lg border border-slate-200 bg-white p-4">
+      <View>
+        <View className="flex-row items-center">
+          <Image source={{ uri: avatar }} style={{ width: 64, height: 64, borderRadius: 32 }} contentFit="cover" />
+          <View className="ml-3 min-w-0 flex-1">
+            <Text numberOfLines={1} className="text-[11px] font-bold uppercase text-emerald-700">{docSpecialty}</Text>
+            <Text numberOfLines={2} className="mt-1 text-sm font-bold leading-5 text-slate-900">{displayName}</Text>
+            <Text numberOfLines={1} className="mt-1 text-xs text-slate-500">
+              {rating > 0 ? `★ ${rating.toFixed(1)} • ` : ''}
+              {years ? `${years} năm kinh nghiệm` : 'Nhiều năm kinh nghiệm'}
+            </Text>
+          </View>
+        </View>
+        <Text numberOfLines={2} className="mt-3 text-xs leading-5 text-slate-600">
+          {doctor.bio || 'Bác sĩ chuyên khoa có nhiều năm kinh nghiệm trong thăm khám và điều trị.'}
+        </Text>
       </View>
-
-      {/* Nội dung thông tin bác sĩ */}
-      <View className="p-3.5 flex-1 justify-between">
+      <View className="mt-4 flex-row items-center justify-between border-t border-slate-100 pt-3">
         <View>
-          <View style={{ minHeight: 40, justifyContent: 'flex-start' }}>
-            <Text numberOfLines={2} className="text-sm font-extrabold text-slate-900 leading-snug">
-              {displayName}
-            </Text>
-          </View>
-
-          <View style={{ minHeight: 34, justifyContent: 'flex-start', marginTop: 3 }}>
-            <Text numberOfLines={2} className="text-xs text-slate-500 leading-relaxed">
-              Chuyên khoa {docSpecialty}
-              {doctor.experience_years ? ` • ${doctor.experience_years} năm kinh nghiệm` : ''}
-            </Text>
-          </View>
+          <Text className="text-[11px] text-slate-400">Giá khám từ</Text>
+          <Text className="mt-1 text-base font-extrabold text-slate-900">{formatCurrencyVi(fee || 300000)}</Text>
         </View>
-
-        {/* Phần giá & nút bấm */}
-        <View className="mt-3 pt-2.5 border-t border-slate-100">
-          <View className="flex-row items-center justify-between mb-2.5">
-            <View className="flex-row items-center">
-              <Text className="text-xs text-slate-400 font-medium">Giá khám</Text>
-            </View>
-            <Text className="text-sm text-slate-800">{formatCurrencyVi(fee)}</Text>
-          </View>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => onSelect(doctor)}
-            className="w-full bg-primary-600 active:bg-primary-800 py-2.5 rounded-lg items-center justify-center shadow-2xs"
-          >
-            <Text className="text-xs text-white">Đặt khám ngay</Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity onPress={() => onSelect(doctor)} className="rounded-lg bg-primary-600 px-4 py-2.5">
+          <Text className="text-xs font-bold text-white">Đặt lịch ngay</Text>
+        </TouchableOpacity>
       </View>
     </View>
   )

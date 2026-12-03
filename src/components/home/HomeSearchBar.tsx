@@ -29,6 +29,8 @@ export interface HomeSearchBarProps {
   onCloseDropdown?: () => void
   error?: string | null
   onRetry?: () => void
+  embedded?: boolean
+  placeholder?: string
 }
 
 const POPULAR_SUGGESTIONS = ['Đau đầu', 'Đau dạ dày', 'Tim mạch', 'Khám tổng quát', 'Nhi khoa']
@@ -45,6 +47,8 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = ({
   onSelectBranch,
   error,
   onRetry,
+  embedded = false,
+  placeholder = 'Tìm gói khám, dịch vụ, bác sĩ hoặc cơ sở...',
 }) => {
   const hasResults =
     Boolean(
@@ -54,12 +58,12 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = ({
     )
 
   return (
-    <View className="bg-white px-4 pt-2 pb-3 border-b border-slate-100 z-30">
+    <View className={embedded ? 'z-30' : 'z-30 border-b border-slate-100 bg-white px-4 pb-3 pt-2'}>
       {/* Search Input Bar */}
-      <View className="flex-row items-center bg-slate-50 border border-slate-200/80 rounded-xl px-3.5" style={{ minHeight: 52 }}>
+      <View className="flex-row items-center rounded-xl border border-slate-200/80 bg-white px-3.5" style={{ minHeight: 52 }}>
         <Ionicons name="search-outline" size={20} color="#64748b" style={{ marginRight: 10 }} />
         <TextInput
-          placeholder="Tìm gói khám, dịch vụ, bác sĩ hoặc cơ sở..."
+          placeholder={placeholder}
           placeholderTextColor="#94a3b8"
           value={value}
           onChangeText={onChangeText}

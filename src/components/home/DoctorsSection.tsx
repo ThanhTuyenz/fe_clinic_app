@@ -1,8 +1,9 @@
 import React from 'react'
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Doctor } from '../../types/doctor'
 import { DoctorCard } from './DoctorCard'
+import { SectionHeading } from './SectionHeading'
 
 export interface DoctorsSectionProps {
   doctors: Doctor[]
@@ -20,20 +21,13 @@ export const DoctorsSection: React.FC<DoctorsSectionProps> = ({
   onViewAll,
 }) => {
   return (
-    <View className="mt-8 pt-2" style={{ marginTop: 32 }}>
-      <View className="px-5 flex-row items-center justify-between mb-3.5">
-        <View className="flex-1 mr-2">
-          <Text className="text-base font-extrabold text-slate-900 tracking-tight">
-            Đội ngũ bác sĩ tiêu biểu
-          </Text>
-          <Text className="text-[11px] text-slate-400 mt-0.5">
-            Bác sĩ giàu kinh nghiệm
-          </Text>
-        </View>
-        <TouchableOpacity onPress={onViewAll}>
-          <Text className="text-xs font-semibold text-primary-600">Xem tất cả</Text>
-        </TouchableOpacity>
-      </View>
+    <View className="bg-white pb-2 pt-8">
+      <SectionHeading
+        eyebrow="Chuyên gia VitaCare"
+        title="Đội ngũ bác sĩ nổi bật"
+        actionLabel="Xem tất cả bác sĩ"
+        onAction={onViewAll}
+      />
 
       {isLoading ? (
         <ActivityIndicator size="small" color="#28a745" className="py-8" />

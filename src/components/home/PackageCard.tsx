@@ -63,12 +63,9 @@ export const PackageCard: React.FC<PackageCardProps> = ({
   const handleDetail = onDetailPress || onPress
 
   return (
-    <View
-      className="w-64 bg-white rounded-lg border border-slate-200/90 shadow-2xs overflow-hidden mr-3.5 justify-between"
-      style={{ width: 180 }}
-    >
+    <View className="mr-4 w-[280px] justify-between overflow-hidden rounded-lg border border-slate-200 bg-white">
       {/* Ảnh bìa + Floating Badge nếu có */}
-      <TouchableOpacity activeOpacity={0.9} onPress={handleDetail} className="h-32 w-full bg-slate-100 relative">
+      <TouchableOpacity activeOpacity={0.9} onPress={handleDetail} className="relative h-36 w-full bg-slate-100">
         <Image
           source={{ uri: imgSrc }}
           style={{ width: '100%', height: '100%' }}
@@ -77,7 +74,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
         />
         {badge && (
           <View
-            className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded border flex-row items-center shadow-2xs ${badge.bg}`}
+            className={`absolute right-2.5 top-2.5 flex-row items-center rounded border px-2 py-0.5 ${badge.bg}`}
           >
             {badge.icon && (
               <Ionicons
@@ -101,37 +98,44 @@ export const PackageCard: React.FC<PackageCardProps> = ({
       </TouchableOpacity>
 
       {/* Nội dung thông tin */}
-      <View className="p-4 justify-between">
+      <View className="justify-between p-4">
         <TouchableOpacity activeOpacity={0.8} onPress={handleDetail}>
-          <View style={{ minHeight: 40, justifyContent: 'flex-start' }}>
-            <Text numberOfLines={2} className="text-sm font-extrabold text-slate-900 leading-snug">
-              {name}
+          {specialtyName ? (
+            <Text numberOfLines={1} className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+              {specialtyName}
             </Text>
-          </View>
-
-          <View style={{ minHeight: 34, justifyContent: 'flex-start', marginTop: 3 }}>
-            <Text numberOfLines={2} className="text-xs text-slate-500 leading-relaxed">
-              {description || (specialtyName ? `Chuyên khoa ${specialtyName}` : 'Tầm soát sức khỏe chuyên sâu')}
-            </Text>
-          </View>
+          ) : null}
+          <Text numberOfLines={2} className="mt-1 text-[15px] font-bold leading-5 text-slate-900">
+            {name}
+          </Text>
+          <Text numberOfLines={2} className="mt-1.5 text-xs leading-5 text-slate-500">
+            {description || 'Gói khám và tư vấn chuyên khoa toàn diện'}
+          </Text>
         </TouchableOpacity>
 
-        {/* Giá & Cụm nút hành động (Chi tiết & Đặt khám) */}
-        <View className="mt-3 pt-2.5 border-t border-slate-100">
-          <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-xs text-slate-400 font-medium">
-              {specialtyName || 'Chi phí trọn gói'}
-            </Text>
-            <Text className="text-sm text-slate-800">{formatCurrencyVi(price)}</Text>
+        <View className="mt-3 border-t border-slate-100 pt-2.5">
+          <View className="mb-2 flex-row items-baseline justify-between">
+            <Text className="text-[11px] font-medium text-slate-400">Chi phí trọn gói</Text>
+            <Text className="text-base font-extrabold text-slate-900">{formatCurrencyVi(price)}</Text>
           </View>
-
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={onPress}
-            className="w-full bg-primary-600 active:bg-primary-800 py-2.5 rounded-lg items-center justify-center shadow-2xs"
-          >
-            <Text className="text-xs text-white">Đặt khám</Text>
-          </TouchableOpacity>
+          <View className="flex-row gap-2">
+            {onDetailPress ? (
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={onDetailPress}
+                className="flex-1 items-center rounded bg-slate-100 py-2"
+              >
+                <Text className="text-xs font-semibold text-slate-700">Chi tiết</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={onPress}
+              className="flex-1 items-center rounded bg-primary-600 py-2"
+            >
+              <Text className="text-xs font-bold text-white">Đặt khám ngay</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </View>

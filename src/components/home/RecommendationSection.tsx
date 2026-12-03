@@ -10,6 +10,7 @@ import { appointmentService } from '../../services/appointmentService'
 import { useAuthStore } from '../../store/useAuthStore'
 import { RecommendedPackageItem } from '../../services/recommendationService'
 import { PackageCard, PackageCardBadge } from './PackageCard'
+import { SectionHeading } from './SectionHeading'
 import { formatDateVi } from '../../utils/date'
 import { useRecommendationImpressions } from '../../hooks/useRecommendationImpressions'
 
@@ -56,52 +57,49 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
   )
 
   return (
-    <View ref={impressions.containerRef} collapsable={false} className="mt-7 pt-1">
-      {/* 1. Header Khối 1 */}
-      <View className="px-5 flex-row items-start justify-between mb-3.5">
-        <View className="flex-1 mr-2">
-          <Text className="text-base font-extrabold text-slate-900 tracking-tight">
-            {source === 'profile' ? 'Gợi ý theo hồ sơ sức khỏe' : 'Gợi ý theo quan tâm gần đây'}
-          </Text>
-          {source === 'profile' && isAuthenticated && profiles.length > 0 ? (
-            <View className="flex-row items-center mt-2">
-              <Text className="text-xs text-slate-500 mr-2">Dành cho</Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={`Chọn hồ sơ nhận gợi ý${activeProfile ? `, hiện tại ${activeProfile.fullName}` : ''}`}
-                accessibilityState={{ expanded: showProfiles }}
-                onPress={() => setShowProfiles(true)}
-                activeOpacity={0.7}
-                className="flex-row items-center shrink min-h-11 rounded-full  px-3 py-2"
-              >
-                <Text numberOfLines={1} className="shrink text-xs font-medium text-primary-800 mr-2">
-                  {activeProfile?.fullName || 'Chọn hồ sơ'}
-                </Text>
-                <Ionicons name="chevron-down" size={13} color="#28a745" />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <Text className="text-xs text-slate-500 mt-1 leading-4">
-              {source === 'profile'
-                ? 'Gói khám phù hợp với thông tin sức khỏe đã cung cấp'
-                : 'Từ các gói đã xem, tìm kiếm và lượt đặt khám chưa hoàn tất'}
-            </Text>
-          )}
+    <View ref={impressions.containerRef} collapsable={false} className="bg-white pb-2 pt-8">
+      <View className="flex-row items-start">
+        <View className="min-w-0 flex-1">
+          <SectionHeading
+            eyebrow={source === 'profile' ? 'Gợi ý chuyên khoa' : 'Khám phá dịch vụ'}
+            title={source === 'profile' ? 'Gợi ý cho bạn' : 'Quan tâm gần đây'}
+            subtitle={
+              source === 'profile' && activeProfile
+                ? `Theo hồ sơ sức khỏe của ${activeProfile.fullName} và quan tâm gần đây.`
+                : source === 'profile'
+                  ? 'Gói khám phù hợp với thông tin sức khỏe đã cung cấp.'
+                  : 'Từ các gói đã xem, tìm kiếm và lượt đặt khám chưa hoàn tất.'
+            }
+          />
         </View>
-
-        {onRefresh && (
+        {onRefresh ? (
           <TouchableOpacity
             onPress={onRefresh}
             disabled={refreshing || isLoading}
             accessibilityRole="button"
             accessibilityLabel={refreshing ? 'Đang làm mới gợi ý' : 'Làm mới gợi ý'}
             accessibilityState={{ disabled: Boolean(refreshing || isLoading), busy: refreshing }}
-            className="w-11 h-11 items-center justify-center rounded-full active:bg-primary-50"
+            className="mr-5 mt-1 h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50"
           >
-            <Ionicons name="refresh-outline" size={18} color={refreshing || isLoading ? '#94a3b8' : '#28a745'} />
+            <Ionicons name="refresh-outline" size={16} color={refreshing || isLoading ? '#94a3b8' : '#047857'} />
           </TouchableOpacity>
-        )}
+        ) : null}
       </View>
+      {source === 'profile' && isAuthenticated && profiles.length > 1 ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Chọn hồ sơ nhận gợi ý${activeProfile ? `, hiện tại ${activeProfile.fullName}` : ''}`}
+          accessibilityState={{ expanded: showProfiles }}
+          onPress={() => setShowProfiles(true)}
+          className="mx-5 mb-4 flex-row items-center self-start rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+        >
+          <Ionicons name="person-outline" size={14} color="#047857" />
+          <Text numberOfLines={1} className="mx-1.5 max-w-[180px] text-xs font-semibold text-slate-800">
+            {activeProfile?.fullName || 'Chọn hồ sơ'}
+          </Text>
+          <Ionicons name="chevron-down" size={13} color="#94a3b8" />
+        </TouchableOpacity>
+      ) : null}
 
       {refreshing && <View accessibilityLiveRegion="polite" className="mx-5 mb-3 flex-row items-center gap-2">
         <ActivityIndicator size="small" color="#28a745" />
