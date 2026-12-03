@@ -16,15 +16,16 @@ export function HomeServicesSection() {
 
   return (
     <View
-      className="mx-4 mt-3 overflow-hidden rounded-[26px] border-2 border-[#c5e8cc] bg-[#effaf2] px-4 pb-3 pt-4"
-      style={{ shadowColor: '#4f9d61', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 4 }}
+      className="mx-4 mt-3 overflow-hidden rounded-[18px] bg-[#f1faf3] px-4 pb-3 pt-4"
+      style={{ shadowColor: '#4f9d61', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.07, shadowRadius: 7, elevation: 2 }}
     >
-      <View className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/70" />
-      <View className="absolute -bottom-16 -left-8 h-32 w-32 rounded-full bg-[#d9f2df]/80" />
       <View className="relative mb-4 flex-row items-center justify-between">
-        <View>
-          <Text className="text-[20px] font-extrabold text-[#378b4d]">Chức năng</Text>
+        <View className="flex-row items-center">
+          <View className="mr-2 h-8 w-1 rounded-full bg-[#4f9d61]" />
+          <View>
+          <Text className="text-[20px] font-extrabold text-[#378b4d]">Dịch vụ nổi bật</Text>
           <Text className="mt-0.5 text-xs font-medium text-[#6b9b76]">Khám phá dịch vụ chăm sóc sức khỏe</Text>
+          </View>
         </View>
         <View className="h-10 w-10 items-center justify-center rounded-full bg-white">
           <Ionicons name="sparkles-outline" size={20} color="#58a96a" />
@@ -38,12 +39,18 @@ export function HomeServicesSection() {
             accessibilityLabel={service.title}
             activeOpacity={0.82}
             onPress={() => router.push(service.path as never)}
-            className="mb-3 w-[31.5%] items-center rounded-[18px] border border-[#c9e5cf] bg-white px-1.5 py-3.5"
+            className="mb-3 w-[31.5%] items-center bg-transparent px-1 py-3.5"
           >
-            <View className="h-14 w-14 items-center justify-center rounded-[17px]" style={{ backgroundColor: service.color }}>
-              <Ionicons name={service.icon} size={27} color={service.iconColor} />
+            <View className="h-[62px] w-[62px] items-center justify-center rounded-[18px] border border-[#d2ead7] bg-white" style={{ shadowColor: service.iconColor, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 2 }}>
+              <Ionicons name={service.icon} size={31} color={service.iconColor} />
             </View>
-            <Text numberOfLines={2} className="mt-2.5 text-center text-[11px] font-extrabold leading-4 text-[#378b4d]">{service.title}</Text>
+            <Text
+              numberOfLines={2}
+              className="mt-2.5 text-center text-[11px] font-extrabold leading-4"
+              style={{ color: service.iconColor }}
+            >
+              {service.title}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
