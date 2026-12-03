@@ -118,16 +118,15 @@ export const PackageCard: React.FC<PackageCardProps> = ({
         </TouchableOpacity>
 
         <View className="mt-2 border-t border-slate-100 pt-2">
-          <View className="mb-1.5 flex-row items-baseline justify-between">
-            <Text className="text-[9px] font-medium text-slate-400">Chi phí</Text>
+          <View className="mb-1.5 flex-row items-baseline justify-end">
             <Text className="text-[13px] font-extrabold text-slate-900">{formatCurrencyVi(price)}</Text>
           </View>
-          <View className="flex-row gap-1">
+          <View className="flex-row">
             {onDetailPress ? (
               <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={onDetailPress}
-                className="flex-1 items-center rounded bg-slate-100 px-0.5 py-1.5"
+                className="hidden"
               >
                 <Text numberOfLines={1} className="text-[9px] font-semibold text-slate-700">Chi tiết</Text>
               </TouchableOpacity>
@@ -135,7 +134,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={onPress}
-              className="flex-1 items-center rounded bg-primary-600 px-0.5 py-1.5"
+              className="w-full items-center rounded bg-primary-600 px-1 py-2.5"
             >
               <Text numberOfLines={1} className="text-[9px] font-bold text-white">Đặt khám</Text>
             </TouchableOpacity>
