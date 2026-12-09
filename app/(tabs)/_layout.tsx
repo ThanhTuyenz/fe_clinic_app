@@ -108,14 +108,6 @@ export default function TabLayout() {
           }}
         />
 
-        {/* Ẩn ai-chat khỏi danh sách 5 tab chính nhưng vẫn giữ route hợp lệ */}
-        <Tabs.Screen
-          name="ai-chat"
-          options={{
-            href: null,
-          }}
-        />
-
         <Tabs.Screen
           name="records"
           options={{
@@ -127,14 +119,6 @@ export default function TabLayout() {
                 color={String(color)}
               />
             ),
-          }}
-        />
-
-        {/* Giữ route notifications hoạt động qua icon chuông ở Header */}
-        <Tabs.Screen
-          name="notifications"
-          options={{
-            href: null,
           }}
         />
 

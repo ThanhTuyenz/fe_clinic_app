@@ -42,12 +42,19 @@ export interface FamilyCheckoutResult {
   appointments: { appointmentId: string; patientProfileId: string; status: string }[]
 }
 
+const isPositiveIntId = (value: unknown): boolean => {
+  if (value === undefined || value === null || value === '') return false
+  const num = Number(value)
+  return Number.isInteger(num) && num >= 1
+}
+
 export const appointmentService = {
   async batchCheckout(items: CheckoutPayload[], voucherCode?: string): Promise<FamilyCheckoutResult> {
     if (!items.length || items.length > 5) throw new Error('Vui lòng chọn từ 1 đến 5 người khám.')
     if (new Set(items.map(item => item.patientProfileId)).size !== items.length) throw new Error('Mỗi người chỉ được chọn một lần.')
     for (const item of items) {
-      if (!isUuid(item.patientProfileId) || !isUuid(item.bookingMethodCode === 'HEALTH_PACKAGE' ? item.receptionSlotId : item.scheduleSlotId) || !isUuid(item.servicePackageId)) throw new Error('Vui lòng chọn đủ hồ sơ, dịch vụ và khung giờ hợp lệ cho từng người.')
+      const slotVal = item.bookingMethodCode === 'HEALTH_PACKAGE' ? item.receptionSlotId : item.scheduleSlotId
+      if (!isUuid(item.patientProfileId) || !(isUuid(slotVal) || isPositiveIntId(slotVal)) || !(isUuid(item.servicePackageId) || isPositiveIntId(item.servicePackageId))) throw new Error('Vui lòng chọn đủ hồ sơ, dịch vụ và khung giờ hợp lệ cho từng người.')
     }
     const res = await api.post('/api/v1/bookings/batch-checkout', { items, groupType: 'FAMILY', ...(voucherCode?.trim() ? { voucherCode: voucherCode.trim() } : {}) })
     const result = unwrapNestResponse<FamilyCheckoutResult>(res.data)
@@ -139,13 +146,14 @@ export const appointmentService = {
   },
 
   async checkout(payload: CheckoutPayload): Promise<CheckoutResult> {
-    if (!isUuid(payload.bookingMethodCode === 'HEALTH_PACKAGE' ? payload.receptionSlotId : payload.scheduleSlotId)) {
+    const slotVal = payload.bookingMethodCode === 'HEALTH_PACKAGE' ? payload.receptionSlotId : payload.scheduleSlotId
+    if (!(isUuid(slotVal) || isPositiveIntId(slotVal))) {
       throw new Error('Khung giờ không hợp lệ. Vui lòng chọn lại giờ khám.')
     }
     if (!isUuid(payload.patientProfileId)) {
       throw new Error('Hồ sơ không hợp lệ. Vui lòng chọn lại người khám.')
     }
-    if (payload.servicePackageId !== undefined && !isUuid(payload.servicePackageId)) {
+    if (payload.servicePackageId !== undefined && !(isUuid(payload.servicePackageId) || isPositiveIntId(payload.servicePackageId))) {
       throw new Error('Gói khám không hợp lệ. Vui lòng chọn lại dịch vụ khám.')
     }
     const res = await api.post('/api/v1/bookings/checkout', payload)

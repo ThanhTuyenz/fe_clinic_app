@@ -55,6 +55,7 @@ export interface SemanticSearchResultItem {
   specialtyName: string
   similarityScore: number
   description: string
+  imageUrl?: string | null
 }
 
 export interface SearchDoctorItem {

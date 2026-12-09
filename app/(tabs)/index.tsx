@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
-import { RefreshControl, ScrollView } from 'react-native'
+import { RefreshControl, ScrollView, TouchableOpacity } from 'react-native'
+import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../../src/store/useAuthStore'
@@ -143,8 +144,7 @@ export default function HomeScreen() {
           patientName={patientName}
           isAuthenticated={isAuthenticated}
           unreadCount={unreadData?.unreadCount || 0}
-          onNotificationsPress={() => router.push('/(tabs)/notifications')}
-          onAiChatPress={() => router.push('/(tabs)/ai-chat')}
+          onNotificationsPress={() => router.push('/notifications')}
           onLoginPress={() => router.push('/(auth)/login')}
         />
 
@@ -213,6 +213,37 @@ export default function HomeScreen() {
         <ClinicStatsSection />
         <MedicalNewsSection />
       </ScrollView>
+
+      {/* Floating AI Assistant Bubble */}
+      <TouchableOpacity
+        accessibilityLabel="Mở trợ lý tư vấn AI"
+        accessibilityRole="button"
+        activeOpacity={0.85}
+        onPress={() => router.push('/ai-chat')}
+        style={{
+          position: 'absolute',
+          bottom: 16,
+          right: 16,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: '#ffffff',
+          alignItems: 'center',
+          justifyContent: 'center',
+          shadowColor: '#0f172a',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.16,
+          shadowRadius: 8,
+          elevation: 6,
+        }}
+      >
+        <Image
+          source={require('../../assets/images/ai-bot.png')}
+          style={{ width: 44, height: 44 }}
+          contentFit="contain"
+          transition={200}
+        />
+      </TouchableOpacity>
     </ScreenShell>
   )
 }

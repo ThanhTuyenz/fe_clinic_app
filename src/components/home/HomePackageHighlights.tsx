@@ -1,5 +1,6 @@
 import React from 'react'
 import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native'
+import { Image } from 'expo-image'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useQuery } from '@tanstack/react-query'
 import { doctorService } from '../../services/doctorService'
@@ -44,9 +45,9 @@ export const HomePackageHighlights: React.FC<HomePackageHighlightsProps> = ({
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={onExplorePress}
-        className="mx-5 rounded-2xl bg-[#eaf8ee] px-4 py-3.5 flex-row items-center justify-between"
+        className="mx-5 rounded-2xl bg-[#eaf8ee] pl-4 pr-2 py-2.5 flex-row items-center justify-between overflow-hidden"
       >
-        <View className="flex-1 mr-3">
+        <View className="flex-1 mr-2 py-1">
           <Text className="text-[15px] font-bold text-[#146c2e]">
             Gói khám phù hợp với bạn
           </Text>
@@ -57,9 +58,11 @@ export const HomePackageHighlights: React.FC<HomePackageHighlightsProps> = ({
             Khám phá ngay →
           </Text>
         </View>
-        <View className="w-10 h-10 items-center justify-center">
-          <Ionicons name="sparkles-outline" size={26} color="#198754" />
-        </View>
+        <Image
+          source={require('../../../assets/images/doctor-hero.png')}
+          style={{ width: 88, height: 88 }}
+          contentFit="contain"
+        />
       </TouchableOpacity>
 
       {/* Danh mục chuyên khoa */}

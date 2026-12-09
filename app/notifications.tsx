@@ -13,49 +13,8 @@ import { ScreenShell } from '@/components/common'
 import {
   AppNotification,
   notificationService,
-  NotificationType,
 } from '@/services/notificationService'
 import { useAuthStore } from '@/store/useAuthStore'
-
-const getNotificationStyle = (type: NotificationType) => {
-  switch (type) {
-    case 'APPOINTMENT_REMINDER':
-      return {
-        icon: 'time-outline' as const,
-        color: '#d97706',
-        bg: 'bg-amber-50',
-        border: 'border-amber-200',
-      }
-    case 'BOOKING_CONFIRMED':
-      return {
-        icon: 'checkmark-circle-outline' as const,
-        color: '#28a745',
-        bg: 'bg-primary-50',
-        border: 'border-primary-200',
-      }
-    case 'MEDICAL_RESULT':
-      return {
-        icon: 'document-text-outline' as const,
-        color: '#2563eb',
-        bg: 'bg-blue-50',
-        border: 'border-blue-200',
-      }
-    case 'CONTACT_REPLY':
-      return {
-        icon: 'chatbubble-ellipses-outline' as const,
-        color: '#7c3aed',
-        bg: 'bg-purple-50',
-        border: 'border-purple-200',
-      }
-    default:
-      return {
-        icon: 'notifications-outline' as const,
-        color: '#28a745',
-        bg: 'bg-slate-50',
-        border: 'border-slate-200',
-      }
-  }
-}
 
 const formatTimeAgo = (dateStr: string) => {
   try {
@@ -144,8 +103,6 @@ export default function NotificationsScreen() {
     filter === 'UNREAD' ? notifications.filter((n) => !n.isRead) : notifications
 
   const renderItem = ({ item }: { item: AppNotification }) => {
-    const style = getNotificationStyle(item.type)
-
     return (
       <TouchableOpacity
         activeOpacity={0.8}
@@ -157,12 +114,7 @@ export default function NotificationsScreen() {
         }`}
       >
         <View className="flex-row items-start">
-          <View
-            className={`w-9 h-9 rounded-lg items-center justify-center mr-3 mt-0.5 border ${style.bg} ${style.border}`}
-          >
-            <Ionicons name={style.icon} size={18} color={style.color} />
-          </View>
-          <View className="flex-1 pr-1">
+          <View className="flex-1 pr-2">
             <View className="flex-row items-center justify-between mb-1">
               <Text
                 numberOfLines={1}
@@ -194,7 +146,7 @@ export default function NotificationsScreen() {
   }
 
   return (
-    <ScreenShell title="Hộp thư thông báo">
+    <ScreenShell title="Hộp thư thông báo" showBackButton>
       <View className="flex-1 px-4 pt-2">
         {/* Header Action Bar */}
         <View className="flex-row items-center justify-between py-2 mb-2">

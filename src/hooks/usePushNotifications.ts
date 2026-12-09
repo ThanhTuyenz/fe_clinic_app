@@ -43,7 +43,7 @@ export function usePushNotifications(isAuthenticated: boolean) {
       } else if (data?.recordId) {
         router.push('/(tabs)/records')
       } else {
-        router.push('/(tabs)/notifications')
+        router.push('/notifications')
       }
     })
 

@@ -79,6 +79,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
         />
         {badge && (
           <View
+            style={{ maxWidth: cardWidth - 16 }}
             className={`absolute top-2 left-2 px-2 py-0.5 rounded border flex-row items-center shadow-2xs ${badge.bg}`}
           >
             {badge.icon && (
@@ -97,7 +98,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
                 style={{ marginRight: 3 }}
               />
             )}
-            <Text className={`text-[10px] font-bold ${badge.color}`}>{badge.label}</Text>
+            <Text numberOfLines={1} className={`shrink text-[10px] font-bold ${badge.color}`}>{badge.label}</Text>
           </View>
         )}
       </TouchableOpacity>
