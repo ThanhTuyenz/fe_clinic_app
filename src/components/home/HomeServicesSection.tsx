@@ -1,6 +1,14 @@
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { Image } from 'expo-image'
+
+const STETHOSCOPE_ICON = require('../../../assets/images/stethoscope.png')
+const DOCTOR_ICON = require('../../../assets/images/doctor.png')
+const ONLINE_DOCTOR_ICON = require('../../../assets/images/online-doctor.png')
+const AFTER_HOURS_ICON = require('../../../assets/images/after-hours.png')
+const FAMILY_ICON = require('../../../assets/images/family.png')
+const PACKAGES_ICON = require('../../../assets/images/packages.png')
 
 const SERVICES = [
   { id: 'specialty', title: 'Khám chuyên khoa', icon: 'medkit-outline' as const, path: '/booking/specialty', color: '#e0f4e4', iconColor: '#58a96a' },
@@ -42,7 +50,23 @@ export function HomeServicesSection() {
             className="mb-3 w-[32%] shrink-0 items-center bg-transparent px-0.5 py-3.5"
           >
             <View className="h-[62px] w-[62px] items-center justify-center rounded-[18px] border border-[#d2ead7] bg-white" style={{ shadowColor: service.iconColor, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 2 }}>
-              <Ionicons name={service.icon} size={31} color={service.iconColor} />
+              <Image
+                source={
+                  service.id === 'doctor'
+                    ? DOCTOR_ICON
+                    : service.id === 'online'
+                      ? ONLINE_DOCTOR_ICON
+                      : service.id === 'after-hours'
+                        ? AFTER_HOURS_ICON
+                        : service.id === 'family'
+                          ? FAMILY_ICON
+                          : service.id === 'packages'
+                            ? PACKAGES_ICON
+                            : STETHOSCOPE_ICON
+                }
+                contentFit="contain"
+                style={{ width: 36, height: 36 }}
+              />
             </View>
             <Text
               numberOfLines={2}
