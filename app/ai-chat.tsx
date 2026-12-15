@@ -402,7 +402,7 @@ export default function AiChatScreen() {
           <View className="flex-1 px-2 pt-6">
             <View className="mb-6 items-center">
               <Image
-                source={require('../assets/images/logo-icon.png')}
+                source={require('../assets/images/logo-icon.jpg')}
                 style={{ width: 64, height: 64, marginBottom: 12 }}
                 resizeMode="contain"
               />
