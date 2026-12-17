@@ -40,37 +40,26 @@ export default function AppointmentsScreen() {
 
   const displayedList = tab === 'upcoming' ? upcomingList : historyList
 
-  const renderStatusBadge = (rawStatus?: string) => {
+  const statusMeta = (rawStatus?: string) => {
     const status = (rawStatus || '').toUpperCase()
     switch (status) {
       case 'CONFIRMED':
-        return null
+        return { label: 'Đã xác nhận', textClass: 'text-primary-700' }
       case 'CHECKED_IN':
-        return (
-          <View className="bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-lg">
-            <Text className="text-[11px] font-bold text-blue-700">Đã tiếp đón</Text>
-          </View>
-        )
+        return { label: 'Đã tiếp đón', textClass: 'text-blue-700' }
       case 'HOLD':
+        return { label: 'Chờ thanh toán', textClass: 'text-amber-700' }
       case 'PENDING':
-        return (
-          <View className="bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">
-            <Text className="text-[11px] font-bold text-amber-700">Chờ tiếp nhận</Text>
-          </View>
-        )
+        return { label: 'Chờ xác nhận', textClass: 'text-amber-700' }
       case 'COMPLETED':
-        return (
-          <View className="bg-primary-50 border border-primary-200 px-2.5 py-0.5 rounded-lg">
-            <Text className="text-[11px] font-bold text-primary-700">Đã khám xong</Text>
-          </View>
-        )
+        return { label: 'Đã khám xong', textClass: 'text-primary-700' }
+      case 'NO_SHOW':
+        return { label: 'Không đến', textClass: 'text-slate-600' }
+      case 'EXPIRED':
+        return { label: 'Hết hạn', textClass: 'text-slate-600' }
       case 'CANCELLED':
       default:
-        return (
-          <View className="bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-lg">
-            <Text className="text-[11px] font-bold text-rose-700">Đã hủy</Text>
-          </View>
-        )
+        return { label: 'Đã hủy', textClass: 'text-rose-700' }
     }
   }
 
@@ -98,6 +87,7 @@ export default function AppointmentsScreen() {
     const queueNumber = item.bookingMethod?.code === 'HEALTH_PACKAGE' ? null : item.queueNumber
     const totalAmount = item.totalAmount || (item as any).consultation_fee
     const canJoin = canJoinTelehealth(item)
+    const statusInfo = statusMeta(item.status)
 
     return (
       <TouchableOpacity
@@ -127,7 +117,7 @@ export default function AppointmentsScreen() {
                 #{bookingCode}
               </Text>
             </View>
-          ) : renderStatusBadge(item.status)}
+          ) : null}
         </View>
 
         {/* Thân thẻ: Avatar bác sĩ & Chuyên khoa */}
@@ -161,31 +151,21 @@ export default function AppointmentsScreen() {
           <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
         </View>
 
-        {/* Thông tin chi tiết bổ sung (Bệnh nhân, Cơ sở / Hình thức, Phòng/STT, Chi phí) */}
+        {/* Thông tin chi tiết bổ sung (Bệnh nhân, Cơ sở / Hình thức, Phòng/STT, Chi phí, Trạng thái) */}
         <View className="mt-3 pt-2.5 border-t border-slate-200/60">
           {/* Bệnh nhân */}
           {patientName ? (
             <View className="flex-row items-center justify-between mb-1.5">
-              <View className="flex-row items-center">
-                <Ionicons name="person-circle-outline" size={14} color="#64748b" />
-                <Text className="text-xs text-slate-500 ml-1.5">Bệnh nhân:</Text>
-              </View>
+              <Text className="text-xs text-slate-500">Bệnh nhân:</Text>
               <Text className="text-xs font-bold text-slate-800">{patientName}</Text>
             </View>
           ) : null}
 
           {/* Hình thức / Địa điểm */}
           <View className="flex-row items-center justify-between mb-1.5">
-            <View className="flex-row items-center">
-              <Ionicons
-                name={isOnline ? 'videocam-outline' : 'business-outline'}
-                size={14}
-                color="#64748b"
-              />
-              <Text className="text-xs text-slate-500 ml-1.5">
-                {isOnline ? 'Hình thức:' : 'Cơ sở:'}
-              </Text>
-            </View>
+            <Text className="text-xs text-slate-500">
+              {isOnline ? 'Hình thức:' : 'Cơ sở:'}
+            </Text>
             <Text className="text-xs font-semibold text-slate-800 text-right max-w-[210px]" numberOfLines={1}>
               {isOnline ? 'Tư vấn trực tuyến 1:1' : branchName}
             </Text>
@@ -194,10 +174,7 @@ export default function AppointmentsScreen() {
           {/* Phòng khám / Số thứ tự */}
           {(!isOnline && roomName) || queueNumber ? (
             <View className="flex-row items-center justify-between mb-1.5">
-              <View className="flex-row items-center">
-                <Ionicons name="medical-outline" size={14} color="#64748b" />
-                <Text className="text-xs text-slate-500 ml-1.5">{isOnline ? 'Số thứ tự:' : 'Tiếp đón:'}</Text>
-              </View>
+              <Text className="text-xs text-slate-500">{isOnline ? 'Số thứ tự:' : 'Tiếp đón:'}</Text>
               <Text className="text-xs font-bold text-primary-700">
                 {!isOnline && roomName ? `${roomName}` : ''}{!isOnline && roomName && queueNumber ? ' • ' : ''}{queueNumber ? `STT #${queueNumber}` : ''}
               </Text>
@@ -206,16 +183,21 @@ export default function AppointmentsScreen() {
 
           {/* Chi phí khám */}
           {totalAmount ? (
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <Ionicons name="wallet-outline" size={14} color="#64748b" />
-                <Text className="text-xs text-slate-500 ml-1.5">Chi phí khám:</Text>
-              </View>
+            <View className="flex-row items-center justify-between mb-1.5">
+              <Text className="text-xs text-slate-500">Chi phí khám:</Text>
               <Text className="text-xs font-bold text-slate-800">
                 {formatCurrencyVi(Number(totalAmount))}
               </Text>
             </View>
           ) : null}
+
+          {/* Trạng thái */}
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs text-slate-500">Trạng thái:</Text>
+            <Text className={`text-xs font-bold ${statusInfo.textClass}`}>
+              {statusInfo.label}
+            </Text>
+          </View>
         </View>
 
         {/* Nút vào phòng tư vấn chuẩn màu primary của dự án */}

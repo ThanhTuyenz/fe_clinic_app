@@ -1,6 +1,6 @@
 import { isUuid } from '../utils/validation'
 import { api, unwrapNestResponse } from './api'
-import { Appointment, CheckInPass } from '../types/appointment'
+import { Appointment, AppointmentQueueStatus, CheckInPass } from '../types/appointment'
 
 export interface CheckoutPayload {
   searchId?: string
@@ -169,5 +169,18 @@ export const appointmentService = {
       reason, expectedRefundQuote,
     })
     return unwrapNestResponse<{ success: boolean; message: string }>(res.data)
+  },
+
+  async rescheduleAppointment(
+    id: string | number,
+    payload: { newScheduleSlotId?: number; newReceptionSlotId?: number; reason?: string },
+  ): Promise<{ success: boolean; message: string }> {
+    const res = await api.post(`/api/v1/appointments/${id}/reschedule`, payload)
+    return unwrapNestResponse<{ success: boolean; message: string }>(res.data)
+  },
+
+  async getQueueStatus(id: string | number): Promise<AppointmentQueueStatus> {
+    const res = await api.get(`/api/v1/appointments/${id}/queue-status`)
+    return unwrapNestResponse<AppointmentQueueStatus>(res.data)
   },
 }

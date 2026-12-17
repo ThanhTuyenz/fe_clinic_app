@@ -15,12 +15,22 @@
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_AUTO": "0",
+        "EXPO_PUBLIC_API_URL": "https://3-0-207-60.sslip.io",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "103191199587-dnp6rhei8la2fmnt3h5qh7bj1bbg5cug.apps.googleusercontent.com"
+      },
       "android": {
         "buildType": "apk"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_AUTO": "0",
+        "EXPO_PUBLIC_API_URL": "https://3-0-207-60.sslip.io",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "103191199587-dnp6rhei8la2fmnt3h5qh7bj1bbg5cug.apps.googleusercontent.com"
+      }
     }
   }
 }
