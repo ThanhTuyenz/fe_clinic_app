@@ -1,4 +1,4 @@
-import { isUuid } from '../../utils/validation'
+import { isValidSlotId } from '../../utils/validation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Platform } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -302,7 +302,7 @@ export function useSpecialtyBooking() {
 
   const slotOptions: SelectModalOption[] = useMemo(
     () =>
-      availableSlotsList.filter((s) => isUuid(s.representativeSlotId)).map((s) => {
+      availableSlotsList.filter((s) => isValidSlotId(s.representativeSlotId)).map((s) => {
         const startStr = (s.startTime || '').trim().slice(0, 5)
         const endStr = (s.endTime || '').trim().slice(0, 5)
         const timeRange = endStr ? `${startStr} - ${endStr}` : startStr
@@ -508,7 +508,7 @@ export function useSpecialtyBooking() {
 
     const slotDoctor = currentSlot?.doctors?.find(doc => String(doc.doctorId) === String(selectedDoctor.id) && doc.remainingSlots > 0)
     const slotId = slotDoctor?.slotId
-    if (!currentSlot || currentSlot.isFull || !isUuid(slotId)) {
+    if (!currentSlot || currentSlot.isFull || !isValidSlotId(slotId)) {
       Alert.alert('Cần chọn lại giờ khám', 'Thông tin khung giờ không hợp lệ. Vui lòng chọn lại giờ khám và bác sĩ.')
       return
     }

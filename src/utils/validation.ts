@@ -6,6 +6,16 @@ export function isUuid(value: unknown): value is string {
   return uuidSchema.safeParse(value).success
 }
 
+export function isValidSlotId(value: unknown): boolean {
+  if (isUuid(value)) return true
+  if (typeof value === 'number') return Number.isInteger(value) && value > 0
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    return /^[1-9]\d*$/.test(trimmed)
+  }
+  return false
+}
+
 export const phoneRegex = /^(0[3|5|7|8|9])[0-9]{8}$/
 
 export const loginSchema = z.object({
