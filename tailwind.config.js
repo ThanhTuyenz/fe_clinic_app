@@ -8,6 +8,9 @@ module.exports = {
   darkMode: "class",
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter_400Regular', 'Inter', 'sans-serif'],
+      },
       colors: {
         primary: {
           DEFAULT: '#28a745',

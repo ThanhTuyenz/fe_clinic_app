@@ -23,7 +23,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     <View className="flex-1 pr-2" style={{ minWidth: 0 }}>
       <View className="flex-row items-center">
         <Image
-          source={require('../../../assets/images/logo-icon.png')}
+          source={require('../../../assets/images/logo-icon.jpg')}
           style={{ width: 42, height: 42 }}
           contentFit="contain"
           transition={200}

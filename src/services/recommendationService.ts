@@ -9,7 +9,6 @@ export interface RecommendedPackageItem {
   durationMin?: number
   specialtyId?: number
   specialtyName?: string
-  priority?: 'HIGH' | 'MEDIUM' | 'LOW'
   badge?: string
   clinicalReason?: string
   sourceType?: 'DROP_OFF' | 'SEARCH_INTENT' | 'RECENT_VIEW' | 'PROFILE_AI'
@@ -56,6 +55,7 @@ export interface SemanticSearchResultItem {
   specialtyName: string
   similarityScore: number
   description: string
+  imageUrl?: string | null
 }
 
 export interface SearchDoctorItem {

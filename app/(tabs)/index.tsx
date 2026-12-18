@@ -1,5 +1,6 @@
-import { useState, useMemo, useCallback, useRef } from 'react'
-import { Alert, RefreshControl, ScrollView } from 'react-native'
+import { useState, useMemo, useRef } from 'react'
+import { RefreshControl, ScrollView, TouchableOpacity } from 'react-native'
+import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '../../src/store/useAuthStore'
@@ -19,10 +20,10 @@ import { useHomeRecommendations } from '../../src/hooks/useHomeRecommendations'
 import { searchAnalytics } from '../../src/services/searchAnalytics'
 import { Doctor } from '../../src/types/doctor'
 import { ScreenShell } from '../../src/components/common/ScreenShell'
-import { BookingMethodsModal } from '../../src/components/booking/BookingMethodsModal'
 import {
   HomeHeader,
   HomeSearchBar,
+  HomePackageHighlights,
   RecommendationSection,
   SpecialtiesGridSection,
   ExplorePackagesSection,
@@ -31,7 +32,6 @@ import {
   ClinicStatsSection,
   MedicalNewsSection,
 } from '../../src/components/home'
-import { HomeQuickActions } from '../../src/components/home/HomeQuickActions'
 
 export default function HomeScreen() {
   const router = useRouter()
@@ -44,10 +44,8 @@ export default function HomeScreen() {
 
   const setDoctor = useBookingStore((state) => state.setDoctor)
   const [searchQuery, setSearchQuery] = useState('')
-  const [bookingModalVisible, setBookingModalVisible] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const refreshBusy = useRef(false)
-  const openBooking = useCallback(() => setBookingModalVisible(true), [])
   const { results: searchResults, isSearching, error: searchError, retry: retrySearch } = useSemanticSearch(searchQuery)
   const {
     data: doctors = [],
@@ -56,7 +54,7 @@ export default function HomeScreen() {
   } = useQuery(homeDoctorsQuery)
 
   const recommendations = useHomeRecommendations(user?.id ? String(user.id) : undefined, isAuthenticated, sessionId, !authLoading)
-  const { profile: profileRecs, behavior: behaviorRecs, refetch: refetchRecs } = recommendations
+  const { profile: profileRecs, refetch: refetchRecs } = recommendations
 
   const { data: unreadData, refetch: refetchNotifs } = useQuery({
     queryKey: ['unreadNotifications', user?.id],
@@ -146,8 +144,7 @@ export default function HomeScreen() {
           patientName={patientName}
           isAuthenticated={isAuthenticated}
           unreadCount={unreadData?.unreadCount || 0}
-          onNotificationsPress={() => router.push('/(tabs)/notifications')}
-          onAiChatPress={() => router.push('/(tabs)/ai-chat')}
+          onNotificationsPress={() => router.push('/notifications')}
           onLoginPress={() => router.push('/(auth)/login')}
         />
 
@@ -165,47 +162,42 @@ export default function HomeScreen() {
           onFilterPress={() => router.push('/doctors')}
         />
 
-
-        <HomeQuickActions
-          onBookAtFacility={openBooking}
-          onVideoConsultation={() => Alert.alert('Gọi video với bác sĩ', 'Chưa kết nối màn hình.')}
-          onHealthPackages={() => Alert.alert('Gói khám sức khỏe', 'Chưa kết nối màn hình.')}
-          onAfterHoursBooking={() => Alert.alert('Đặt khám ngoài giờ', 'Chưa kết nối màn hình.')}
-          onBookingHistory={() => Alert.alert('Lịch sử đặt khám', 'Chưa kết nối màn hình.')}
+        <HomePackageHighlights
+          onExplorePress={() => {
+            if (!isAuthenticated) router.push('/(auth)/login')
+            else router.push('/health-profile-wizard' as any)
+          }}
+          onViewAllPress={() => router.push('/services')}
+          onSpecialtyPress={(specialtyId) =>
+            router.push({ pathname: '/services', params: { specialtyId: String(specialtyId) } })
+          }
         />
 
-        {/* Gợi ý theo hồ sơ và quan tâm gần đây dùng hai nguồn độc lập */}
-        {isAuthenticated && <RecommendationSection
-          source="profile"
-          packages={profileRecs.data?.packages || []}
-          isLoading={profileRecs.isLoading || recommendations.loadingProfiles}
-          onRefresh={recommendations.profileId ? recommendations.refresh : undefined}
-          refreshing={recommendations.refreshing}
-          error={Boolean(profileRecs.error || recommendations.refreshError || recommendations.profilesError)}
-          onRetry={() => { if (recommendations.profilesError) void recommendations.retryProfiles(); else void profileRecs.refetch() }}
-          profiles={recommendations.profiles}
-          profileId={recommendations.profileId}
-          onSelectProfile={recommendations.selectProfile}
-          trackingToken={profileRecs.data?.trackingToken}
-          onSelectPackage={handleSelectRecommendedPackage}
-        />}
-        <RecommendationSection
-          source="behavior"
-          packages={behaviorRecs.data?.packages || []}
-          isLoading={authLoading || behaviorRecs.isLoading}
-          onRefresh={() => { void behaviorRecs.refetch() }}
-          refreshing={behaviorRecs.isRefetching}
-          error={Boolean(behaviorRecs.error)}
-          onRetry={() => { void behaviorRecs.refetch() }}
-          trackingToken={behaviorRecs.data?.trackingToken}
-          onSelectPackage={handleSelectRecommendedPackage}
-        />
+        {/* Chưa đăng nhập: hiển thị Gói khám nổi bật; đã đăng nhập: hiển thị Gợi ý theo hồ sơ */}
+        {isAuthenticated ? (
+          <RecommendationSection
+            source="profile"
+            packages={profileRecs.data?.packages || []}
+            isLoading={profileRecs.isLoading || recommendations.loadingProfiles}
+            onRefresh={recommendations.profileId ? recommendations.refresh : undefined}
+            refreshing={recommendations.refreshing}
+            error={Boolean(profileRecs.error || recommendations.refreshError || recommendations.profilesError)}
+            onRetry={() => { if (recommendations.profilesError) void recommendations.retryProfiles(); else void profileRecs.refetch() }}
+            profiles={recommendations.profiles}
+            profileId={recommendations.profileId}
+            onSelectProfile={recommendations.selectProfile}
+            trackingToken={profileRecs.data?.trackingToken}
+            onSelectPackage={handleSelectRecommendedPackage}
+          />
+        ) : (
+          <ExplorePackagesSection />
+        )}
 
         {/* 2. [Khối Điều hướng] Danh mục Chuyên khoa (Grid icon nhỏ gọn + Gói chuyên khoa) */}
         <SpecialtiesGridSection />
 
         {/* 3. [Khối Khám phá] Gói khám nổi bật (Tabs: "Tổng quát" | "Xem gần đây") */}
-        <ExplorePackagesSection />
+        {isAuthenticated && <ExplorePackagesSection />}
 
         {/* 4. [Khối Chuyên gia] Đội ngũ Bác sĩ tiêu biểu */}
         <DoctorsSection
@@ -222,11 +214,36 @@ export default function HomeScreen() {
         <MedicalNewsSection />
       </ScrollView>
 
-      {/* Modal Phương thức Đặt lịch */}
-      <BookingMethodsModal
-        visible={bookingModalVisible}
-        onClose={() => setBookingModalVisible(false)}
-      />
+      {/* Floating AI Assistant Bubble */}
+      <TouchableOpacity
+        accessibilityLabel="Mở trợ lý tư vấn AI"
+        accessibilityRole="button"
+        activeOpacity={0.85}
+        onPress={() => router.push('/ai-chat')}
+        style={{
+          position: 'absolute',
+          bottom: 16,
+          right: 16,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: '#ffffff',
+          alignItems: 'center',
+          justifyContent: 'center',
+          shadowColor: '#0f172a',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.16,
+          shadowRadius: 8,
+          elevation: 6,
+        }}
+      >
+        <Image
+          source={require('../../assets/images/ai-bot.png')}
+          style={{ width: 44, height: 44 }}
+          contentFit="contain"
+          transition={200}
+        />
+      </TouchableOpacity>
     </ScreenShell>
   )
 }

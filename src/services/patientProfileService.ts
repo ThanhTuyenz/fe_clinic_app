@@ -16,6 +16,17 @@ export interface PatientProfile {
   wardName?: string
   provinceName?: string
   isMainProfile?: boolean
+  medicalHistory?: string | null
+  allergies?: string | null
+  familyHistory?: string | null
+  smokingStatus?: 'UNKNOWN' | 'NEVER' | 'FORMER' | 'OCCASIONAL' | 'DAILY' | string | null
+  alcoholUse?: 'UNKNOWN' | 'NEVER' | 'OCCASIONAL' | 'FREQUENT' | string | null
+  activityLevel?: 'UNKNOWN' | 'LOW' | 'MODERATE' | 'HIGH' | string | null
+  pregnancyStatus?: 'UNKNOWN' | 'NOT_PREGNANT' | 'PREGNANT' | 'PLANNING' | string | null
+  isBreastfeeding?: boolean | null
+  bloodGroup?: string | null
+  height?: number | null
+  weight?: number | null
 }
 
 export interface CreatePatientProfilePayload {
@@ -28,6 +39,17 @@ export interface CreatePatientProfilePayload {
   relationshipToAccount?: string
   isMainProfile?: boolean
   address?: string
+  medicalHistory?: string
+  allergies?: string
+  familyHistory?: string | null
+  smokingStatus?: string | null
+  alcoholUse?: string | null
+  activityLevel?: string | null
+  pregnancyStatus?: string | null
+  isBreastfeeding?: boolean | null
+  bloodGroup?: string
+  height?: number
+  weight?: number
 }
 
 export const patientProfileService = {

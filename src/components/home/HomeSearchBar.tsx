@@ -8,6 +8,9 @@ import {
   View,
 } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { Image } from 'expo-image'
+import { resolveApiBaseUrl } from '../../constants/config'
+import { getPackageImage } from './PackageCard'
 import {
   SemanticSearchResponse,
   SemanticSearchResultItem,
@@ -29,6 +32,17 @@ export interface HomeSearchBarProps {
   onCloseDropdown?: () => void
   error?: string | null
   onRetry?: () => void
+}
+
+const resolvePackageThumb = (rawUrl?: string | null, name?: string, specialtyName?: string): string => {
+  if (rawUrl && String(rawUrl).trim()) {
+    const trimmed = String(rawUrl).trim()
+    if (/^https?:\/\//i.test(trimmed)) return trimmed
+    if (trimmed.startsWith('//')) return `https:${trimmed}`
+    const base = resolveApiBaseUrl()
+    return `${base}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`
+  }
+  return getPackageImage(name, specialtyName)
 }
 
 const POPULAR_SUGGESTIONS = ['Đau đầu', 'Đau dạ dày', 'Tim mạch', 'Khám tổng quát', 'Nhi khoa']
@@ -69,10 +83,6 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = ({
           autoCorrect={false}
           maxLength={200}
         />
-        {isLoading ? (
-          <ActivityIndicator size="small" color="#64748b" style={{ marginRight: 4 }} />
-        ) : null}
-
         {value ? (
           <TouchableOpacity
             onPress={() => onChangeText('')}
@@ -94,13 +104,10 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = ({
         <View className="mt-2 bg-white rounded-lg border border-slate-200 overflow-hidden">
           {/* Header */}
           <View className="flex-row items-center justify-between px-3.5 py-2 bg-slate-50/80 border-b border-slate-100">
-            <View className="flex-row items-center gap-1.5">
-              <Ionicons name="sparkles-outline" size={13} color="#64748b" />
-              <Text className="text-[11px] font-semibold text-slate-700 tracking-wide">
-                Kết quả tìm kiếm gợi ý
-              </Text>
-            </View>
-            {isLoading && (
+            <Text className="text-[11px] font-semibold text-slate-700 tracking-wide">
+              Kết quả tìm kiếm gợi ý
+            </Text>
+            {isLoading && hasResults && (
               <Text className="text-[10px] text-slate-400 font-medium">Đang tìm...</Text>
             )}
           </View>
@@ -144,6 +151,13 @@ export const HomeSearchBar: React.FC<HomeSearchBarProps> = ({
                       activeOpacity={0.7}
                       className="p-2 rounded-md hover:bg-slate-50 active:bg-slate-100 flex-row items-center justify-between border-b border-slate-50 last:border-0"
                     >
+                      <View className="w-10 h-10 rounded-lg bg-slate-100 overflow-hidden mr-2.5 shrink-0">
+                        <Image
+                          source={{ uri: resolvePackageThumb(pkg.imageUrl, pkg.name, pkg.specialtyName) }}
+                          style={{ width: 40, height: 40 }}
+                          contentFit="cover"
+                        />
+                      </View>
                       <View className="flex-1 mr-2">
                         <Text className="text-xs font-medium text-slate-800" numberOfLines={1}>
                           {pkg.name}

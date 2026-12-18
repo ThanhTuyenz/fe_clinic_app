@@ -1,6 +1,5 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native'
-import { SelectModal } from '../common/SelectModal'
 import { PatientProfile } from '../../services/patientProfileService'
 import { searchAnalytics } from '../../services/searchAnalytics'
 import { useRouter } from 'expo-router'
@@ -34,12 +33,11 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
   isLoading,
   onRefresh,
   onSelectPackage,
-  profiles = [], profileId, onSelectProfile, trackingToken, refreshing, error, onRetry,
+  profiles = [], profileId, onSelectProfile: _onSelectProfile, trackingToken, refreshing, error, onRetry,
 }) => {
   const router = useRouter()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const userId = useAuthStore((state) => state.user?.id)
-  const [showProfiles, setShowProfiles] = useState(false)
   const activeProfile = profiles.find(profile => profile.id === profileId)
   const impressions = useRecommendationImpressions(packages, trackingToken)
 
@@ -63,30 +61,11 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
           <Text className="text-base font-extrabold text-slate-900 tracking-tight">
             {source === 'profile' ? 'Gợi ý theo hồ sơ sức khỏe' : 'Gợi ý theo quan tâm gần đây'}
           </Text>
-          {source === 'profile' && isAuthenticated && profiles.length > 0 ? (
-            <View className="flex-row items-center mt-2">
-              <Text className="text-xs text-slate-500 mr-2">Dành cho</Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={`Chọn hồ sơ nhận gợi ý${activeProfile ? `, hiện tại ${activeProfile.fullName}` : ''}`}
-                accessibilityState={{ expanded: showProfiles }}
-                onPress={() => setShowProfiles(true)}
-                activeOpacity={0.7}
-                className="flex-row items-center shrink min-h-11 rounded-full  px-3 py-2"
-              >
-                <Text numberOfLines={1} className="shrink text-xs font-medium text-primary-800 mr-2">
-                  {activeProfile?.fullName || 'Chọn hồ sơ'}
-                </Text>
-                <Ionicons name="chevron-down" size={13} color="#28a745" />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <Text className="text-xs text-slate-500 mt-1 leading-4">
-              {source === 'profile'
-                ? 'Gói khám phù hợp với thông tin sức khỏe đã cung cấp'
-                : 'Từ các gói đã xem, tìm kiếm và lượt đặt khám chưa hoàn tất'}
-            </Text>
-          )}
+          <Text className="text-xs text-slate-500 mt-1 leading-4">
+            {source === 'profile'
+              ? 'Gói khám phù hợp với thông tin sức khỏe đã cung cấp'
+              : 'Từ các gói đã xem, tìm kiếm và lượt đặt khám chưa hoàn tất'}
+          </Text>
         </View>
 
         {onRefresh && (
@@ -108,16 +87,6 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
         <Text className="text-xs text-slate-500">Đang làm mới gợi ý...</Text>
       </View>}
 
-      {source === 'profile' && isAuthenticated && profiles.length > 0 && (
-        <SelectModal
-          visible={showProfiles}
-          title="Chọn hồ sơ nhận gợi ý"
-          onClose={() => setShowProfiles(false)}
-          options={profiles.map(profile => ({ id: profile.id, title: profile.fullName }))}
-          selectedId={profileId}
-          onSelect={option => { onSelectProfile?.(String(option.id)); setShowProfiles(false) }}
-        />
-      )}
       {error && <View className="mx-5 mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3"><Text className="text-sm text-rose-700">Không thể tải hoặc làm mới gợi ý lúc này.</Text><TouchableOpacity onPress={onRetry}><Text className="mt-2 font-semibold text-primary-700">Thử lại</Text></TouchableOpacity></View>}
 
       {/* 2. Thẻ Nhắc lịch khám (Nếu có lịch hẹn) */}
@@ -192,10 +161,10 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
               }
             } else if (pkg.sourceType === 'PROFILE_AI' || pkg.badge === 'Phù hợp hồ sơ') {
               badge = {
-                label: 'Phù hợp hồ sơ',
-                color: 'text-purple-700',
-                bg: 'bg-purple-50 border-purple-200',
-                icon: 'heart-outline',
+                label: activeProfile?.fullName || 'Phù hợp hồ sơ',
+                color: 'text-primary-700',
+                bg: 'bg-primary-50 border-primary-200',
+                icon: 'person-outline',
               }
             }
 

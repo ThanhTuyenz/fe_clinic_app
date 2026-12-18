@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
+import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import Constants from 'expo-constants'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -23,6 +24,7 @@ export default function ProfileScreen() {
 
   const [logoutModalVisible, setLogoutModalVisible] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [avatarFailed, setAvatarFailed] = useState(false)
 
   const handleConfirmLogout = async () => {
     try {
@@ -45,6 +47,10 @@ export default function ProfileScreen() {
   const patientName = user?.full_name || user?.fullName || user?.name || 'Chưa cập nhật'
   const patientPhone = user?.phone || 'Chưa cập nhật SĐT'
   const patientEmail = user?.email || 'Chưa cập nhật email'
+  const rawAvatar = (user as any)?.avatarUrl || (user as any)?.avatar_url || user?.avatar || ''
+  const avatarUri = rawAvatar
+    ? (/^https?:\/\//i.test(rawAvatar) ? rawAvatar : `${String(api.defaults.baseURL || '').replace(/\/+$/, '')}${rawAvatar.startsWith('/') ? '' : '/'}${rawAvatar}`)
+    : ''
 
   return (
     <ScreenShell title="Hồ sơ cá nhân">
@@ -52,8 +58,18 @@ export default function ProfileScreen() {
         {/* User Card */}
         {isAuthenticated ? (
           <View className="bg-white p-5 rounded-lg border border-slate-200/90 mb-4 flex-row items-center">
-            <View className="w-16 h-16 rounded-lg bg-primary-50 items-center justify-center mr-4 border border-primary-100">
-              <Ionicons name="person-outline" size={30} color="#28a745" />
+            <View className="w-16 h-16 rounded-lg bg-primary-50 items-center justify-center mr-4 border border-primary-100 overflow-hidden">
+              {avatarUri && !avatarFailed ? (
+                <Image
+                  source={{ uri: avatarUri }}
+                  style={{ width: 64, height: 64 }}
+                  contentFit="cover"
+                  transition={200}
+                  onError={() => setAvatarFailed(true)}
+                />
+              ) : (
+                <Ionicons name="person-outline" size={30} color="#28a745" />
+              )}
             </View>
             <View className="flex-1">
               <Text className="text-base font-bold text-slate-800">
@@ -111,7 +127,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => router.push('/(tabs)/ai-chat')}
+            onPress={() => router.push('/ai-chat')}
             className="flex-row items-center p-4 border-b border-slate-100 active:bg-slate-50"
           >
             <View className="w-8 h-8 rounded-lg bg-teal-50 items-center justify-center mr-3">
@@ -124,7 +140,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => router.push('/(tabs)/notifications')}
+            onPress={() => router.push('/notifications')}
             className="flex-row items-center p-4 active:bg-slate-50"
           >
             <View className="w-8 h-8 rounded-lg bg-amber-50 items-center justify-center mr-3">
