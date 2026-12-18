@@ -480,6 +480,7 @@ export default function ServicesScreen() {
               >
                 <TouchableOpacity
                   activeOpacity={0.88}
+                  className="flex-1"
                   onPress={async () => {
                     if (semanticResults?.searchId) await searchAnalytics.click(semanticResults.searchId, 'PACKAGE', String(item.id), semanticResults.packages.findIndex(pkg => pkg.id === String(item.id)) + 1, item.branchId).catch(() => {})
                     router.push({ pathname: '/package/[id]', params: { id: String(item.id || item.slug), branchId: item.branchId || '', bookingMethodCode: item.bookingMethodCode || '' } })
@@ -501,7 +502,7 @@ export default function ServicesScreen() {
                   </View>
 
                   {/* Body Content */}
-                  <View className="p-2 flex-1 justify-between">
+                  <View className="p-2.5 flex-1 justify-between">
                     <View>
                       <Text
                         className="text-xs font-bold text-slate-900 leading-tight"
