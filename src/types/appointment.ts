@@ -98,6 +98,32 @@ export interface CheckInPass {
   paymentStatus?: string | null
 }
 
+export interface AppointmentQueueStatus {
+  appointmentId: string
+  bookingCode: string | null
+  status: string
+  queueNumber: number | null
+  checkedInAt: string | null
+  isLateCheckIn: boolean
+  appointmentDate: string | null
+  startTime: string | null
+  endTime: string | null
+  doctor: { id: string; fullName: string; academicRank?: string | null } | null
+  room: { code?: string; name?: string } | null
+  branch: { id: number; name: string } | null
+  isHealthPackage: boolean
+  totalWaiting: number
+  aheadCount: number | null
+  currentQueueNumber: number | null
+  queue: Array<{
+    position: number
+    queueNumber: number | null
+    isMe: boolean
+    isLateCheckIn: boolean
+    startTime: string | null
+  }>
+}
+
 export interface HealthPackage {
   id: string
   code?: string

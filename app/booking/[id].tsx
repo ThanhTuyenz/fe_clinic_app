@@ -10,10 +10,10 @@ import {
 } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { appointmentStatusTitle, canCancelAppointment, canShowCheckInQr } from '../../src/utils/appointmentStatus'
+import { appointmentStatusTitle, canCancelAppointment, canRescheduleAppointment, canShowCheckInQr } from '../../src/utils/appointmentStatus'
+import { RescheduleModal } from '../../src/components/booking/RescheduleModal'
 import { useAuthStore } from '../../src/store/useAuthStore'
 import QRCode from 'react-native-qrcode-svg'
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { appointmentService } from '../../src/services/appointmentService'
 import { formatDateVi } from '../../src/utils/date'
 import { ScreenShell } from '../../src/components/common/ScreenShell'
@@ -25,6 +25,7 @@ export default function BookingConfirmationScreen() {
   const client = useQueryClient()
   const userId = useAuthStore(state => state.user?.id)
   const [cancelDialog, setCancelDialog] = useState(false)
+  const [rescheduleDialog, setRescheduleDialog] = useState(false)
   const quote = useQuery({ queryKey: ['cancellation-quote', userId, id], queryFn: () => appointmentService.getCancellationQuote(id!), enabled: cancelDialog && Boolean(userId && id), staleTime: 0 })
   const { data: appointment, isLoading, refetch } = useQuery({
     queryKey: ['appointment', userId, id],
@@ -65,12 +66,16 @@ export default function BookingConfirmationScreen() {
   const statusLabel = appointmentStatusTitle(status)
 
   return (
-    <ScreenShell title={isOnline ? 'Phiếu tư vấn trực tuyến' : 'Phiếu khám bệnh'}>
+    <ScreenShell
+      title={isOnline ? 'Phiếu tư vấn trực tuyến' : 'Phiếu khám bệnh'}
+      showBackButton
+      onBackPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/appointments'))}
+    >
       <View className="flex-1 bg-slate-50">
         <ScrollView
           className="flex-1 px-5 pt-3.5"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 85 }}
+          contentContainerStyle={{ paddingBottom: 24 }}
         >
           {/* Thông báo đặt lịch thành công gọn gàng */}
           <View className="mb-3 items-center">
@@ -153,29 +158,52 @@ export default function BookingConfirmationScreen() {
               )}
             </View>
           </View>
-          {canCancelAppointment(appointment.status) && <TouchableOpacity disabled={cancel.isPending} onPress={() => setCancelDialog(true)} className="mb-5 rounded-lg border border-rose-200 bg-rose-50 p-3"><Text className="text-center font-semibold text-rose-700">{cancel.isPending ? 'Đang hủy...' : 'Hủy lịch khám'}</Text></TouchableOpacity>}
+          {!isOnline && appointment.bookingMethod?.code !== 'HEALTH_PACKAGE' && String(status) === 'CHECKED_IN' && (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => router.push(`/queue/${appointment.id}`)}
+              className="mb-3 rounded-lg border border-primary-200 bg-primary-50 p-3 items-center justify-center"
+            >
+              <Text className="text-center text-xs font-bold text-primary-800">Xem hàng đợi trực tiếp</Text>
+            </TouchableOpacity>
+          )}
+          {(canRescheduleAppointment(appointment) || canCancelAppointment(appointment.status)) && (
+            <View className="flex-row gap-2.5 mb-5">
+              {canRescheduleAppointment(appointment) && (
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  disabled={cancel.isPending}
+                  onPress={() => setRescheduleDialog(true)}
+                  className="flex-1 rounded-lg bg-primary-600 p-3"
+                >
+                  <Text className="text-center font-bold text-white">Đổi lịch</Text>
+                </TouchableOpacity>
+              )}
+              {canCancelAppointment(appointment.status) && (
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  disabled={cancel.isPending}
+                  onPress={() => setCancelDialog(true)}
+                  className="flex-1 rounded-lg bg-rose-600 p-3"
+                >
+                  <Text className="text-center font-bold text-white">
+                    {cancel.isPending ? 'Đang hủy...' : 'Hủy lịch'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
         </ScrollView>
-
-        {/* Cố định Bottom Bar với 2 nút có Icon trực quan */}
-        <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200/80 px-4 py-3 flex-row items-center gap-2.5">
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => router.replace('/(tabs)')}
-            className="flex-1 flex-row items-center justify-center py-3 px-3 bg-slate-100 border border-slate-200/80 rounded-lg active:bg-slate-200"
-          >
-            <Ionicons name="home-outline" size={17} color="#334155" style={{ marginRight: 6 }} />
-            <Text className="text-xs font-bold text-slate-700">Trang chủ</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => router.replace('/(tabs)/appointments')}
-            className="flex-1 flex-row items-center justify-center py-3 px-3 bg-primary-600 rounded-lg active:bg-primary-800 shadow-2xs"
-          >
-            <Ionicons name="calendar-outline" size={17} color="#ffffff" style={{ marginRight: 6 }} />
-            <Text className="text-xs font-bold text-white">Xem lịch hẹn</Text>
-          </TouchableOpacity>
-        </View>
+        <RescheduleModal
+          visible={rescheduleDialog}
+          appointment={appointment}
+          onClose={() => setRescheduleDialog(false)}
+          onSuccess={() => {
+            setRescheduleDialog(false)
+            client.invalidateQueries({ queryKey: ['my-appointments'] })
+            void refetch()
+          }}
+        />
         <SelectModal visible={cancelDialog} onClose={() => { if (!cancel.isPending) setCancelDialog(false) }} title="Chọn lý do hủy lịch" loading={quote.isLoading || cancel.isPending}
           subtitle={quote.data?.isPaid ? quote.data.refundAmount === 0 ? 'Không hoàn tiền: hủy dưới 2 giờ hoặc thiếu dữ liệu tính tiền.' : `Khoản hoàn ${quote.data.refundRate}%: ${Number(quote.data.refundAmount || 0).toLocaleString('vi-VN')} đ. Chưa chuyển tiền.` : 'Lịch chưa thanh toán, không phát sinh khoản hoàn.'}
           emptyText={quote.isError ? 'Không tải được khoản hoàn. Đóng và mở lại để thử lại.' : 'Đang tải lý do hủy'}

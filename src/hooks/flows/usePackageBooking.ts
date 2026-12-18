@@ -1,4 +1,4 @@
-import { isUuid } from '../../utils/validation'
+import { isValidSlotId } from '../../utils/validation'
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, Platform } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -124,7 +124,7 @@ export function usePackageBooking() {
 
   const slotOptions: SelectModalOption[] = useMemo(
     () =>
-      availableSlotsList.filter((s) => isUuid(s.representativeSlotId)).map((s) => {
+      availableSlotsList.filter((s) => isValidSlotId(s.representativeSlotId)).map((s) => {
         const startStr = (s.startTime || '').trim().slice(0, 5)
         const endStr = (s.endTime || '').trim().slice(0, 5)
         const timeRange = endStr ? `${startStr} - ${endStr}` : startStr
@@ -212,12 +212,12 @@ export function usePackageBooking() {
     }
 
     const selected = availableSlotsList.find((slot) =>
-      isUuid(selectedSlotId)
+      isValidSlotId(selectedSlotId)
         ? slot.representativeSlotId === selectedSlotId
         : slot.startTime.slice(0, 5) === selectedSlot.slice(0, 5)
     )
     const slotId = selected?.representativeSlotId
-    if (!isUuid(slotId) || selected?.isFull || !selected || selected.remainingSlots <= 0) {
+    if (!isValidSlotId(slotId) || selected?.isFull || !selected || selected.remainingSlots <= 0) {
       Alert.alert('Cần chọn lại giờ khám', 'Khung giờ không còn hợp lệ. Vui lòng chọn lại giờ khám.')
       return
     }

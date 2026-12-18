@@ -1,4 +1,4 @@
-import { isUuid } from '../../src/utils/validation'
+import { isValidSlotId } from '../../src/utils/validation'
 import { useRef, useState } from 'react'
 import {
   Alert,
@@ -123,7 +123,7 @@ export default function BookingPaymentScreen() {
 
         // slotId phải được lưu sẵn khi chọn giờ ở bước 2
         const slotId = draft.slotId
-        if (!isUuid(slotId)) {
+        if (!isValidSlotId(slotId)) {
           Alert.alert(
             'Cần chọn lại giờ khám',
             'Thông tin khung giờ không hợp lệ. Vui lòng quay lại bước chọn ngày & giờ và chọn lại.',
