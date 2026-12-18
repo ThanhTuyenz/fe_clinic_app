@@ -4,13 +4,13 @@ import {
   FlatList,
   Image,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import {
@@ -85,6 +85,7 @@ const initialSuggestions = [
 
 export default function AiChatScreen() {
   const router = useRouter()
+  const insets = useSafeAreaInsets()
   const userId = useAuthStore(state => state.user?.id)
   const {
     messages,
@@ -396,7 +397,8 @@ export default function AiChatScreen() {
     >
       <KeyboardAvoidingView
         className="flex-1 bg-slate-50/40 px-4"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
+        keyboardVerticalOffset={64 + insets.top}
       >
         {messages.length === 1 ? (
           <View className="flex-1 px-2 pt-6">
@@ -472,16 +474,18 @@ export default function AiChatScreen() {
           </ScrollView>
         ) : null}
 
-        <View className="mb-2 flex-row items-center rounded-xl border border-slate-200 bg-white px-3 py-1.5">
+        <View className="mb-2 flex-row items-center rounded-xl border border-slate-200 bg-white px-3 py-1">
           <TextInput
             value={input}
             onChangeText={setInput}
             maxLength={1000}
-            multiline
             editable={!busy}
+            returnKeyType="send"
+            onSubmitEditing={() => { void send() }}
             placeholder="Bạn muốn tìm dịch vụ hoặc lịch khám nào?"
             placeholderTextColor="#94a3b8"
-            className="max-h-24 flex-1 py-2 text-sm text-slate-800 outline-none"
+            style={{ height: 40 }}
+            className="flex-1 text-sm text-slate-800 outline-none"
           />
           <TouchableOpacity
             accessibilityLabel="Gửi tin nhắn"
