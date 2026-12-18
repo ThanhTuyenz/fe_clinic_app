@@ -274,64 +274,58 @@ export default function PackageDetailScreen() {
               {/* 2. Thân nội dung liền khối */}
               <View className="px-4 pt-4">
                 {/* Tiêu đề & Giá tiền */}
-                <Text className="text-lg font-bold text-slate-900 leading-snug">
+                <Text className="text-xl font-bold text-slate-900 leading-snug">
                   {name}
                 </Text>
 
-                <View className="mt-2.5 flex-row items-baseline justify-between">
-                  <View className="flex-row items-baseline">
+                <View className="mt-2.5">
+                  <View className="flex-row items-center justify-between gap-2">
                     <Text className="text-2xl font-extrabold text-primary-800">
                       {formatCurrencyVi(price)}
                     </Text>
-                    <Text className="text-[11px] text-slate-400 ml-2 font-normal">
-                      (Đã gồm phí khám & tư vấn)
-                    </Text>
+                    <View className="bg-primary-50 px-2.5 py-0.5 rounded border border-primary-200">
+                      <Text className="text-xs font-bold text-primary-800">
+                        Trọn gói
+                      </Text>
+                    </View>
                   </View>
-                  <View className="bg-primary-50 px-2 py-0.5 rounded border border-primary-200">
-                    <Text className="text-[11px] font-bold text-primary-800">
-                      Trọn gói
-                    </Text>
-                  </View>
+                  <Text className="text-xs text-slate-400 mt-0.5 font-normal">
+                    Đã gồm phí khám &amp; tư vấn
+                  </Text>
                 </View>
 
-                {/* Hàng thông số tổng quan theo dạng dọc */}
-                <View className="mt-3.5 bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-2.5">
+                {/* Hàng thông số tổng quan phẳng */}
+                <View className="mt-4 space-y-3">
                   <View className="flex-row items-center justify-between">
                     <View className="flex-row items-center">
-                      <Ionicons name="time-outline" size={15} color="#28a745" style={{ marginRight: 8 }} />
-                      <Text className="text-xs text-slate-500">Thời lượng khám:</Text>
+                      <Ionicons name="time-outline" size={17} color="#28a745" style={{ marginRight: 8 }} />
+                      <Text className="text-sm text-slate-500">Thời lượng khám:</Text>
                     </View>
-                    <Text className="text-xs font-bold text-slate-800">{duration}</Text>
+                    <Text className="text-sm font-bold text-slate-800">{duration}</Text>
                   </View>
-
-                  <View className="h-px bg-slate-200/50" />
-
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center">
-                      <Ionicons name="calendar-outline" size={15} color="#28a745" style={{ marginRight: 8 }} />
-                      <Text className="text-xs text-slate-500">Khung giờ tiếp đón:</Text>
-                    </View>
-                    <Text className="text-xs font-bold text-slate-800">{receptionLabel}</Text>
-                  </View>
-
-                  <View className="h-px bg-slate-200/50" />
-
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center">
-                      <Ionicons name="medkit-outline" size={15} color="#28a745" style={{ marginRight: 8 }} />
-                      <Text className="text-xs text-slate-500">Chuyên khoa:</Text>
-                    </View>
-                    <Text className="text-xs font-bold text-slate-800">{specialtyName}</Text>
-                  </View>
-
-                  <View className="h-px bg-slate-200/50" />
 
                   <View className="flex-row items-start justify-between">
                     <View className="flex-row items-center mr-2">
-                      <Ionicons name="business-outline" size={15} color="#28a745" style={{ marginRight: 8, marginTop: 1 }} />
-                      <Text className="text-xs text-slate-500">Cơ sở áp dụng:</Text>
+                      <Ionicons name="calendar-outline" size={17} color="#28a745" style={{ marginRight: 8 }} />
+                      <Text className="text-sm text-slate-500">Khung giờ tiếp đón:</Text>
                     </View>
-                    <Text className="text-xs font-bold text-slate-800 flex-1 text-right leading-snug">
+                    <Text className="text-sm font-bold text-slate-800 flex-1 text-right leading-snug">{receptionLabel}</Text>
+                  </View>
+
+                  <View className="flex-row items-center justify-between">
+                    <View className="flex-row items-center">
+                      <Ionicons name="medkit-outline" size={17} color="#28a745" style={{ marginRight: 8 }} />
+                      <Text className="text-sm text-slate-500">Chuyên khoa:</Text>
+                    </View>
+                    <Text className="text-sm font-bold text-slate-800">{specialtyName}</Text>
+                  </View>
+
+                  <View className="flex-row items-start justify-between">
+                    <View className="flex-row items-center mr-2">
+                      <Ionicons name="business-outline" size={17} color="#28a745" style={{ marginRight: 8, marginTop: 2 }} />
+                      <Text className="text-sm text-slate-500">Cơ sở áp dụng:</Text>
+                    </View>
+                    <Text className="text-sm font-bold text-slate-800 flex-1 text-right leading-snug">
                       {branches.length > 1
                         ? `${branches.length} cơ sở áp dụng (VitaCare)`
                         : branches[0]?.name || 'Hệ thống VitaCare Clinic'}
@@ -339,35 +333,30 @@ export default function PackageDetailScreen() {
                   </View>
                 </View>
 
-                {/* Phân cách nhẹ */}
-                <View className="h-px bg-slate-100 my-4" />
-
                 {/* 3. Lý do chọn & Căn cứ đề xuất y khoa */}
-                <View className="mb-4">
+                <View className="mt-6 mb-4">
                   <View className="flex-row items-center mb-2">
-                    <Ionicons name="shield-checkmark-outline" size={16} color="#15803d" style={{ marginRight: 6 }} />
-                    <Text className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                    <Ionicons name="shield-checkmark-outline" size={18} color="#15803d" style={{ marginRight: 6 }} />
+                    <Text className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                       Lý do chọn &amp; Căn cứ y khoa
                     </Text>
                   </View>
-                  <Text className="text-xs text-slate-600 leading-relaxed">
+                  <Text className="text-sm text-slate-600 leading-relaxed">
                     {pkg.description ||
                       'Gói khám được xây dựng và chuẩn hóa bởi đội ngũ bác sĩ chuyên khoa, giúp tầm soát sớm các yếu tố nguy cơ và bảo vệ sức khỏe toàn diện.'}
                   </Text>
 
                   {/* Triệu chứng / Chỉ định phù hợp (symptoms từ DB) */}
                   {symptoms.length > 0 && (
-                    <View className="mt-3">
-                      <Text className="text-[11px] font-semibold text-slate-700 mb-2">
+                    <View className="mt-3.5">
+                      <Text className="text-sm font-semibold text-slate-700 mb-2">
                         Chỉ định phù hợp với các triệu chứng:
                       </Text>
-                      <View className="flex-row flex-wrap gap-1.5">
+                      <View className="space-y-1.5 pl-1">
                         {symptoms.map((sym: string, sIdx: number) => (
-                          <View
-                            key={sIdx}
-                            className="bg-slate-100 px-2.5 py-1 rounded-md"
-                          >
-                            <Text className="text-[11px] font-medium text-slate-700">
+                          <View key={sIdx} className="flex-row items-start">
+                            <Text className="text-sm text-slate-400 mr-2 font-bold">•</Text>
+                            <Text className="text-sm font-medium text-slate-700 flex-1 leading-relaxed">
                               {sym}
                             </Text>
                           </View>
@@ -376,21 +365,19 @@ export default function PackageDetailScreen() {
                     </View>
                   )}
 
-                  <View className="mt-3 flex-row items-start">
-                    <Ionicons name="information-circle-outline" size={13} color="#94a3b8" style={{ marginRight: 5, marginTop: 1 }} />
-                    <Text className="text-[11px] text-slate-400 italic flex-1">
+                  <View className="mt-3.5 flex-row items-start">
+                    <Ionicons name="information-circle-outline" size={15} color="#94a3b8" style={{ marginRight: 5, marginTop: 2 }} />
+                    <Text className="text-xs text-slate-400 italic flex-1">
                       Thông tin mang tính chất tham khảo, không thay thế cho chẩn đoán y khoa trực tiếp.
                     </Text>
                   </View>
                 </View>
 
-                <View className="h-px bg-slate-100 my-4" />
-
                 {/* 4. Dặn dò chuyên môn & Lưu ý chuẩn bị trước khi khám */}
-                <View className="mb-2">
+                <View className="mt-5 mb-2">
                   <View className="flex-row items-center mb-2.5">
-                    <Ionicons name="bulb-outline" size={16} color="#d97706" style={{ marginRight: 6 }} />
-                    <Text className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                    <Ionicons name="bulb-outline" size={18} color="#d97706" style={{ marginRight: 6 }} />
+                    <Text className="text-sm font-bold text-slate-900 uppercase tracking-wide">
                       Lưu ý quan trọng khi đi khám
                     </Text>
                   </View>
@@ -398,30 +385,30 @@ export default function PackageDetailScreen() {
                   <View className="space-y-2 pl-1">
                     {pkg.notes && (
                       <View className="flex-row items-start">
-                        <Text className="text-xs text-slate-400 mr-2 font-bold">•</Text>
-                        <Text className="text-xs text-slate-600 flex-1 leading-relaxed">
+                        <Text className="text-sm text-slate-400 mr-2 font-bold">•</Text>
+                        <Text className="text-sm text-slate-600 flex-1 leading-relaxed">
                           <Text className="font-semibold text-slate-800">Dặn dò chuyên môn: </Text>
                           {pkg.notes}
                         </Text>
                       </View>
                     )}
                     <View className="flex-row items-start">
-                      <Text className="text-xs text-slate-400 mr-2 font-bold">•</Text>
-                      <Text className="text-xs text-slate-600 flex-1 leading-relaxed">
+                      <Text className="text-sm text-slate-400 mr-2 font-bold">•</Text>
+                      <Text className="text-sm text-slate-600 flex-1 leading-relaxed">
                         <Text className="font-semibold text-slate-800">Mang theo đơn thuốc hoặc mẫu sản phẩm: </Text>
                         Mang theo toa thuốc, sản phẩm đang dùng hoặc kết quả khám cũ để bác sĩ đối chiếu.
                       </Text>
                     </View>
                     <View className="flex-row items-start">
-                      <Text className="text-xs text-slate-400 mr-2 font-bold">•</Text>
-                      <Text className="text-xs text-slate-600 flex-1 leading-relaxed">
+                      <Text className="text-sm text-slate-400 mr-2 font-bold">•</Text>
+                      <Text className="text-sm text-slate-600 flex-1 leading-relaxed">
                         <Text className="font-semibold text-slate-800">Chuẩn bị: </Text>
                         Tránh trang điểm đậm (đối với Da liễu) hoặc nhịn ăn sáng 6 - 8 tiếng (đối với xét nghiệm máu).
                       </Text>
                     </View>
                     <View className="flex-row items-start">
-                      <Text className="text-xs text-slate-400 mr-2 font-bold">•</Text>
-                      <Text className="text-xs text-slate-600 flex-1 leading-relaxed">
+                      <Text className="text-sm text-slate-400 mr-2 font-bold">•</Text>
+                      <Text className="text-sm text-slate-600 flex-1 leading-relaxed">
                         <Text className="font-semibold text-slate-800">Giấy tờ: </Text>
                         Xuất trình CCCD/VNeID hoặc BHYT tại quầy tiếp đón để check-in nhanh bằng QR.
                       </Text>
