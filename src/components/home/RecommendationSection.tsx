@@ -20,7 +20,6 @@ export interface RecommendationSectionProps {
   onSelectPackage: (pkg: RecommendedPackageItem) => void
   profiles?: PatientProfile[]
   profileId?: string
-  onSelectProfile?: (id: string) => void
   trackingToken?: string
   refreshing?: boolean
   error?: boolean
@@ -33,7 +32,7 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
   isLoading,
   onRefresh,
   onSelectPackage,
-  profiles = [], profileId, onSelectProfile: _onSelectProfile, trackingToken, refreshing, error, onRetry,
+  profiles = [], profileId, trackingToken, refreshing, error, onRetry,
 }) => {
   const router = useRouter()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -168,6 +167,20 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
               }
             }
 
+            const badges: PackageCardBadge[] =
+              source === 'profile' && pkg.profileMatches?.length
+                ? pkg.profileMatches.map((m) => {
+                    const shortName = m.profileName === 'bạn'
+                      ? 'bạn'
+                      : m.profileName.trim().split(/\s+/).pop() || m.profileName
+                    return {
+                      label: `Phù hợp với ${shortName}`,
+                      color: 'text-emerald-800',
+                      bg: 'bg-white/95 border-slate-200',
+                    }
+                  })
+                : [badge]
+
             return (
               <View ref={node => impressions.register(pkg.packageId, index + 1, node)} collapsable={false}>
               <PackageCard
@@ -175,10 +188,17 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
                 name={pkg.name}
                 description={pkg.clinicalReason}
                 price={pkg.price}
+                image={pkg.imageUrl}
                 specialtyName={pkg.specialtyName}
-                badge={badge}
+                badges={badges}
                 onPress={() => { if (trackingToken) void searchAnalytics.recommendation('RECOMMEND_CLICK', trackingToken, pkg.packageId, index + 1).catch(() => {}); onSelectPackage(pkg) }}
-                onDetailPress={() => { if (trackingToken) void searchAnalytics.recommendation('RECOMMEND_CLICK', trackingToken, pkg.packageId, index + 1).catch(() => {}); router.push(`/package/${pkg.packageId}` as any) }}
+                onDetailPress={() => {
+                  if (trackingToken) void searchAnalytics.recommendation('RECOMMEND_CLICK', trackingToken, pkg.packageId, index + 1).catch(() => {})
+                  router.push({
+                    pathname: `/package/${pkg.packageId}`,
+                    params: pkg.clinicalReason ? { reason: pkg.clinicalReason } : undefined,
+                  } as any)
+                }}
               />
               </View>
             )

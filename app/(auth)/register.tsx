@@ -16,8 +16,8 @@ import { Image } from 'expo-image'
 import { registerSchema, RegisterFormValues } from '@/utils/validation'
 import { authService } from '@/services/authService'
 import { useBookingStore } from '@/store/useBookingStore'
-import { Input, ScreenShell, ZaloLogo } from '@/components/common'
-import { ZaloLinkModal, ZaloLoginModal } from '@/components/auth'
+import { Input, ScreenShell } from '@/components/common'
+import { ZaloLinkModal } from '@/components/auth'
 import { useGoogleLogin } from '@/hooks/useGoogleLogin'
 
 export default function RegisterScreen() {
@@ -25,7 +25,6 @@ export default function RegisterScreen() {
   const draft = useBookingStore((state) => state.draft)
   const [loading, setLoading] = useState(false)
   const { loginWithGoogle, googleLoading } = useGoogleLogin()
-  const [zaloLoginModalVisible, setZaloLoginModalVisible] = useState(false)
 
 
   const [linkModalData, setLinkModalData] = useState<{
@@ -276,8 +275,8 @@ export default function RegisterScreen() {
               </Text>
             </View>
 
-            {/* Hàng nút Social Logins: Google, Zalo */}
-            <View className="flex-row justify-center items-center gap-4 mb-8">
+            {/* Hàng nút Social Logins: Google */}
+            <View className="flex-row justify-center items-center mb-8">
               {/* Google */}
               <TouchableOpacity
                 activeOpacity={0.8}
@@ -289,16 +288,6 @@ export default function RegisterScreen() {
                 className="w-28 h-14 bg-white rounded-lg border border-slate-200 shadow-xs items-center justify-center active:bg-slate-50"
               >
                 <Ionicons name="logo-google" size={26} color="#ea4335" />
-              </TouchableOpacity>
-
-              {/* Zalo */}
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => setZaloLoginModalVisible(true)}
-                disabled={loading || googleLoading}
-                className="w-28 h-14 bg-white rounded-lg border border-slate-200 shadow-xs items-center justify-center active:bg-slate-50"
-              >
-                <ZaloLogo size={32} />
               </TouchableOpacity>
             </View>
 
@@ -332,25 +321,6 @@ export default function RegisterScreen() {
         onClose={() => setLinkModalData((prev) => ({ ...prev, visible: false }))}
         onSuccess={() => {
           setLinkModalData((prev) => ({ ...prev, visible: false }))
-          const hasDraft = Boolean(
-            (draft.doctor || draft.healthPackage || draft.specialtyService || draft.specialty) &&
-            draft.date &&
-            draft.slot
-          )
-          if (hasDraft) {
-            router.replace('/booking/patient-info')
-          } else {
-            router.replace('/(tabs)')
-          }
-        }}
-      />
-
-      {/* Modal đăng ký / đăng nhập Zalo nhanh */}
-      <ZaloLoginModal
-        visible={zaloLoginModalVisible}
-        onClose={() => setZaloLoginModalVisible(false)}
-        onSuccess={() => {
-          setZaloLoginModalVisible(false)
           const hasDraft = Boolean(
             (draft.doctor || draft.healthPackage || draft.specialtyService || draft.specialty) &&
             draft.date &&

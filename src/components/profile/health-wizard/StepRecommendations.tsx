@@ -59,7 +59,7 @@ export const StepRecommendations: React.FC<StepRecommendationsProps> = ({
             <View className="flex-row gap-3">
               <View className="w-20 h-20 rounded-xl bg-slate-100 overflow-hidden shrink-0">
                 <Image
-                  source={{ uri: getPackageImage(pkg.name, pkg.specialtyName) }}
+                  source={{ uri: pkg.imageUrl || getPackageImage(pkg.name, pkg.specialtyName) }}
                   style={{ width: '100%', height: '100%' }}
                   contentFit="cover"
                   transition={200}

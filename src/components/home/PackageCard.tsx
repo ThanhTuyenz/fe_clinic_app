@@ -19,6 +19,7 @@ export interface PackageCardProps {
   image?: string
   specialtyName?: string
   badge?: PackageCardBadge | null
+  badges?: PackageCardBadge[]
   onPress: () => void
   onDetailPress?: () => void
 }
@@ -56,6 +57,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
   image,
   specialtyName,
   badge,
+  badges,
   onPress,
   onDetailPress,
 }) => {
@@ -63,6 +65,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
   const cardWidth = Math.min(220, Math.max(145, Math.floor((screenWidth - 62) / 2)))
   const imgSrc = image || getPackageImage(name, specialtyName)
   const handleDetail = onDetailPress || onPress
+  const badgeList = badges && badges.length > 0 ? badges : badge ? [badge] : []
 
   return (
     <View
@@ -77,28 +80,35 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           contentFit="cover"
           transition={200}
         />
-        {badge && (
+        {badgeList.length > 0 && (
           <View
             style={{ maxWidth: cardWidth - 16 }}
-            className={`absolute top-2 left-2 px-2 py-0.5 rounded border flex-row items-center shadow-2xs ${badge.bg}`}
+            className="absolute top-2 left-2 items-start gap-1"
           >
-            {badge.icon && (
-              <Ionicons
-                name={badge.icon}
-                size={11}
-                color={
-                  badge.color.includes('rose')
-                    ? '#be123c'
-                    : badge.color.includes('blue')
-                    ? '#1d4ed8'
-                    : badge.color.includes('purple')
-                    ? '#6d28d9'
-                    : '#28a745'
-                }
-                style={{ marginRight: 3 }}
-              />
-            )}
-            <Text numberOfLines={1} className={`shrink text-[10px] font-bold ${badge.color}`}>{badge.label}</Text>
+            {badgeList.map((b, idx) => (
+              <View
+                key={`${b.label}-${idx}`}
+                className={`px-2 py-0.5 rounded border flex-row items-center shadow-2xs ${b.bg}`}
+              >
+                {b.icon && (
+                  <Ionicons
+                    name={b.icon}
+                    size={11}
+                    color={
+                      b.color.includes('rose')
+                        ? '#be123c'
+                        : b.color.includes('blue')
+                        ? '#1d4ed8'
+                        : b.color.includes('purple')
+                        ? '#6d28d9'
+                        : '#28a745'
+                    }
+                    style={{ marginRight: 3 }}
+                  />
+                )}
+                <Text numberOfLines={1} className={`shrink text-[10px] font-bold ${b.color}`}>{b.label}</Text>
+              </View>
+            ))}
           </View>
         )}
       </TouchableOpacity>

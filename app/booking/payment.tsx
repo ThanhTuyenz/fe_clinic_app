@@ -81,18 +81,18 @@ export default function BookingPaymentScreen() {
     ).catch(() => { /* Reminder failure must not block opening the ticket. */ })
 
     resetBooking()
-    router.replace(`/booking/${targetId}`)
+    router.replace(`/booking/${targetId}?justBooked=1`)
   }
 
   // Handle final checkout and payment
-  const handlePayment = async (mode: 'payos' | 'demo' = 'payos') => {
+  const handlePayment = async () => {
     if (submittingRef.current || redirectedRef.current) return
-    if (mode === 'payos' && createdApptId && payosData) {
+    if (createdApptId && payosData) {
       setIsPayosModalVisible(true)
       return
     }
     try {
-      if (mode === 'payos' && !paymentMethod) {
+      if (!paymentMethod) {
         Alert.alert('Chưa chọn phương thức thanh toán', 'Vui lòng chọn một phương thức thanh toán để tiếp tục.')
         return
       }
@@ -155,14 +155,6 @@ export default function BookingPaymentScreen() {
         if (!appointmentId) throw new Error('Máy chủ chưa trả về mã lịch hẹn. Vui lòng kiểm tra lịch đã đặt.')
         setCreatedApptId(appointmentId)
         checkoutAmount = result.totalAmount ?? totalAmount
-        }
-
-        if (mode === 'demo') {
-          await paymentService.simulateSuccess(appointmentId)
-          const status = await paymentService.checkPaymentStatus(appointmentId)
-          if (!status.isPaid) throw new Error('Thanh toán chưa được xác nhận. Vui lòng thử lại.')
-          handlePaymentSuccess(appointmentId)
-          return
         }
 
         // Open the PayOS session; finish the booking only after payment succeeds.
@@ -284,24 +276,14 @@ export default function BookingPaymentScreen() {
           </ScrollView>
 
           {/* Bottom Bar: Xác nhận thanh toán */}
-          <View className="absolute bottom-0 left-0 right-0 flex-row gap-3 bg-white border-t border-slate-100 px-4 py-3">
-              <Button
-                title="Thanh toán mô phỏng"
-                accessibilityLabel="Test thanh toán mô phỏng"
-                variant="outline"
-                singleLine
-                onPress={() => void handlePayment('demo')}
-                isLoading={isSubmitting}
-                disabled={isSubmitting}
-                className="flex-1 px-2 py-3 rounded-lg"
-              />
+          <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 px-4 py-3">
               <Button
                 title={createdApptId && payosData ? 'Tiếp tục thanh toán' : 'Thanh toán'}
                 singleLine
-                onPress={() => void handlePayment('payos')}
+                onPress={() => void handlePayment()}
                 isLoading={isSubmitting}
                 disabled={isSubmitting || !paymentMethod}
-                className="flex-1 px-3 py-3 rounded-lg"
+                className="w-full px-3 py-3 rounded-lg"
               />
           </View>
 
@@ -318,7 +300,6 @@ export default function BookingPaymentScreen() {
             appointmentId={createdApptId || ''}
             paymentData={payosData}
             onPaymentSuccess={() => handlePaymentSuccess()}
-            showDemoAction={false}
           />
         </KeyboardAvoidingView>
       </ScreenShell>

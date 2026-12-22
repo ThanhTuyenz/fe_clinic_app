@@ -5,6 +5,7 @@ export interface RecommendedPackageItem {
   packageId: string
   code: string
   name: string
+  imageUrl?: string
   price: number
   durationMin?: number
   specialtyId?: number
@@ -12,6 +13,12 @@ export interface RecommendedPackageItem {
   badge?: string
   clinicalReason?: string
   sourceType?: 'DROP_OFF' | 'SEARCH_INTENT' | 'RECENT_VIEW' | 'PROFILE_AI'
+  profileMatches?: Array<{
+    profileId: string
+    profileName: string
+    clinicalReason?: string
+    position: number
+  }>
 }
 
 export interface RecommendationSectionResponse {

@@ -20,7 +20,8 @@ import { ScreenShell } from '../../src/components/common/ScreenShell'
 
 export default function BookingConfirmationScreen() {
   const router = useRouter()
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, justBooked } = useLocalSearchParams<{ id: string; justBooked?: string }>()
+  const isJustBooked = justBooked === '1'
 
   const client = useQueryClient()
   const userId = useAuthStore(state => state.user?.id)
@@ -57,7 +58,8 @@ export default function BookingConfirmationScreen() {
       ? `${String(appointment.startTime).slice(0, 5)} - ${String(appointment.endTime).slice(0, 5)}`
       : appointment?.startTime || appointment?.slot || 'Chưa có giờ khám'
   const appointmentCode = appointment.code || appointment.bookingCode || 'Chưa phát hành mã vé'
-  const qrString = appointment.qrPayload
+  const qrString = appointment.qrPayload || appointment.bookingCode || appointment.code || String(appointment.id || '')
+  const isArchivedOrInactive = ['COMPLETED', 'NO_SHOW', 'CANCELLED', 'HOLD', 'EXPIRED'].includes(String(appointment.status || '').toUpperCase())
   const branchName = appointment?.branch?.name || appointment?.branch?.address || 'Chưa cập nhật cơ sở'
   const roomName = appointment.bookingMethod?.code !== 'HEALTH_PACKAGE' && appointment?.room?.name ? `Phòng ${appointment.room.name}` : null
   const queueNum = appointment.bookingMethod?.code === 'HEALTH_PACKAGE' ? null : appointment?.queueNumber
@@ -85,7 +87,9 @@ export default function BookingConfirmationScreen() {
             <Text className="text-xs text-slate-500 text-center mt-0.5">
               {isOnline
                 ? 'Lịch tư vấn của bạn đã được ghi nhận. Xem lại thông tin trong mục Lịch hẹn.'
-                : canShowCheckInQr(appointment) ? 'Vui lòng lưu lại mã QR phiếu khám này để check-in tại quầy tiếp đón.' : 'Mã QR chỉ được hiển thị khi lịch hợp lệ và máy chủ đã phát hành vé.'}
+                : isArchivedOrInactive
+                  ? 'Phiếu lưu trữ thông tin lịch hẹn (mã QR không còn hiệu lực check-in).'
+                  : canShowCheckInQr(appointment) ? 'Vui lòng lưu lại mã QR phiếu khám này để check-in tại quầy tiếp đón.' : 'Mã QR chỉ được hiển thị khi lịch hợp lệ và máy chủ đã phát hành vé.'}
             </Text>
           </View>
 
@@ -167,7 +171,15 @@ export default function BookingConfirmationScreen() {
               <Text className="text-center text-xs font-bold text-primary-800">Xem hàng đợi trực tiếp</Text>
             </TouchableOpacity>
           )}
-          {(canRescheduleAppointment(appointment) || canCancelAppointment(appointment.status)) && (
+          {isJustBooked ? (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => router.replace('/')}
+              className="mb-5 rounded-lg bg-primary-600 p-3.5 items-center justify-center"
+            >
+              <Text className="text-center font-bold text-white">Về trang chủ</Text>
+            </TouchableOpacity>
+          ) : (canRescheduleAppointment(appointment) || canCancelAppointment(appointment.status)) && (
             <View className="flex-row gap-2.5 mb-5">
               {canRescheduleAppointment(appointment) && (
                 <TouchableOpacity

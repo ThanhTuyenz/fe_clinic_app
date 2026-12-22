@@ -12,6 +12,8 @@ export interface PatientProfile {
   healthInsuranceNumber?: string
   relationshipToAccount?: 'SELF' | 'SPOUSE' | 'CHILD' | 'PARENT' | 'OTHER' | string
   address?: string
+  provinceCode?: string | null
+  wardCode?: string | null
   streetAddress?: string
   wardName?: string
   provinceName?: string
@@ -39,6 +41,11 @@ export interface CreatePatientProfilePayload {
   relationshipToAccount?: string
   isMainProfile?: boolean
   address?: string
+  provinceCode?: string
+  provinceName?: string
+  wardCode?: string
+  wardName?: string
+  streetAddress?: string
   medicalHistory?: string
   allergies?: string
   familyHistory?: string | null

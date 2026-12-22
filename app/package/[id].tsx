@@ -103,7 +103,7 @@ const getReceptionLabel = (days: { branchId: string; dayOfWeek: number; sessions
 
 export default function PackageDetailScreen() {
   const router = useRouter()
-  const { id, branchId, bookingMethodCode } = useLocalSearchParams<{ id: string; branchId?: string; bookingMethodCode?: string }>()
+  const { id, branchId, bookingMethodCode, reason } = useLocalSearchParams<{ id: string; branchId?: string; bookingMethodCode?: string; reason?: string }>()
   const [isSaved, setIsSaved] = useState(false)
   const { trackViewPackage } = useBehaviorTracker()
   const analyticsViewId = useMemo(() => analyticsEventId(), [id, branchId])
@@ -293,6 +293,20 @@ export default function PackageDetailScreen() {
                     Đã gồm phí khám &amp; tư vấn
                   </Text>
                 </View>
+
+                {Boolean(reason?.trim()) && (
+                  <View className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3.5">
+                    <View className="flex-row items-center gap-1.5 mb-1">
+                      <Ionicons name="sparkles-outline" size={15} color="#047857" />
+                      <Text className="text-xs font-bold text-emerald-900">
+                        Lý do gợi ý
+                      </Text>
+                    </View>
+                    <Text className="text-xs leading-5 text-emerald-950">
+                      {reason?.trim()}
+                    </Text>
+                  </View>
+                )}
 
                 {/* Hàng thông số tổng quan phẳng */}
                 <View className="mt-4 space-y-3">

@@ -16,8 +16,10 @@ import { Calendar, LocaleConfig } from 'react-native-calendars'
 import { formatDateVi, getTodayDateString, normalizeBirthDate } from '../../utils/date'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Input, Button, CccdScannerModal } from '../common'
+import { SelectModal } from '../common/SelectModal'
 import { ParsedCccd } from '../../utils/cccdParser'
 import { getNativeCameraModule } from '../common/NativeCccdCamera'
+import { getProvinces, getWards, parseAndMatchVietnamAddress } from '../../utils/vietnamAddressParser'
 import {
   patientProfileService,
   PatientProfile,
@@ -57,6 +59,9 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
   const birthYears = useMemo(() => Array.from({ length: Number(today.slice(0, 4)) },
     (_, index) => Number(today.slice(0, 4)) - index), [today])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [pickerMode, setPickerMode] = useState<'province' | 'ward' | 'bloodGroup' | null>(null)
+  const [heightText, setHeightText] = useState('')
+  const [weightText, setWeightText] = useState('')
   const [form, setForm] = useState<CreatePatientProfilePayload>({
     fullName: '',
     phoneNumber: defaultPhone,
@@ -66,12 +71,30 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
     healthInsuranceNumber: '',
     relationshipToAccount: 'OTHER',
     address: '',
+    provinceCode: '',
+    provinceName: '',
+    wardCode: '',
+    wardName: '',
+    streetAddress: '',
+    medicalHistory: '',
+    allergies: '',
+    familyHistory: '',
+    smokingStatus: null,
+    alcoholUse: null,
+    activityLevel: null,
+    pregnancyStatus: null,
+    isBreastfeeding: null,
+    bloodGroup: '',
   })
+
+  const provincesList = useMemo(() => getProvinces(), [])
+  const wardsList = useMemo(() => getWards(form.provinceCode || ''), [form.provinceCode])
 
   useEffect(() => {
     if (visible) {
       setShowBirthDatePicker(false)
       setShowBirthYears(false)
+      setPickerMode(null)
       // Load the module while the form is open; camera access starts only after tapping scan.
       if (Platform.OS !== 'web') getNativeCameraModule()
       if (initialData) {
@@ -86,8 +109,17 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
             .join(', ') ||
           ''
 
+        const matched = fullAddr ? parseAndMatchVietnamAddress(fullAddr) : null
+        const provinceCode = initialData.provinceCode || matched?.provinceCode || ''
+        const provinceName = initialData.provinceName || matched?.provinceName || ''
+        const wardCode = initialData.wardCode || matched?.wardCode || ''
+        const wardName = initialData.wardName || matched?.wardName || ''
+        const streetAddress = initialData.streetAddress || matched?.streetAddress || fullAddr
+
         const dob = normalizeBirthDate(initialData.dateOfBirth || '') || ''
 
+        setHeightText(initialData.height != null ? String(initialData.height) : '')
+        setWeightText(initialData.weight != null ? String(initialData.weight) : '')
         setForm({
           fullName: initialData.fullName || '',
           phoneNumber: initialData.phoneNumber || defaultPhone,
@@ -99,8 +131,24 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
             initialData.relationshipToAccount ||
             (initialData.id === 'self' || initialData.isMainProfile ? 'SELF' : 'OTHER'),
           address: fullAddr,
+          provinceCode,
+          provinceName,
+          wardCode,
+          wardName,
+          streetAddress,
+          medicalHistory: initialData.medicalHistory || '',
+          allergies: initialData.allergies || '',
+          familyHistory: initialData.familyHistory || '',
+          smokingStatus: initialData.smokingStatus || null,
+          alcoholUse: initialData.alcoholUse || null,
+          activityLevel: initialData.activityLevel || null,
+          pregnancyStatus: initialData.pregnancyStatus || null,
+          isBreastfeeding: initialData.isBreastfeeding ?? null,
+          bloodGroup: initialData.bloodGroup || '',
         })
       } else {
+        setHeightText('')
+        setWeightText('')
         setForm({
           fullName: '',
           phoneNumber: defaultPhone,
@@ -110,12 +158,27 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
           healthInsuranceNumber: '',
           relationshipToAccount: 'OTHER',
           address: '',
+          provinceCode: '',
+          provinceName: '',
+          wardCode: '',
+          wardName: '',
+          streetAddress: '',
+          medicalHistory: '',
+          allergies: '',
+          familyHistory: '',
+          smokingStatus: null,
+          alcoholUse: null,
+          activityLevel: null,
+          pregnancyStatus: null,
+          isBreastfeeding: null,
+          bloodGroup: '',
         })
       }
     }
   }, [visible, defaultPhone, initialData])
 
   const handleCccdScanned = (parsed: ParsedCccd) => {
+    const matched = parsed.address ? parseAndMatchVietnamAddress(parsed.address) : null
     setForm((prev) => ({
       ...prev,
       fullName: parsed.fullName,
@@ -123,6 +186,11 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
       dateOfBirth: normalizeBirthDate(parsed.dateOfBirth) || '',
       gender: parsed.gender,
       address: parsed.address || prev.address,
+      provinceCode: matched?.provinceCode || prev.provinceCode,
+      provinceName: matched?.provinceName || prev.provinceName,
+      wardCode: matched?.wardCode || prev.wardCode,
+      wardName: matched?.wardName || prev.wardName,
+      streetAddress: matched?.streetAddress || parsed.address || prev.streetAddress,
     }))
   }
 
@@ -139,16 +207,40 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
       Alert.alert('Ngày sinh không hợp lệ', 'Vui lòng chọn ngày sinh bệnh nhân từ lịch.')
       return
     }
+    if (!form.provinceCode || !form.wardCode || !form.streetAddress?.trim()) {
+      Alert.alert('Thiếu địa chỉ', 'Vui lòng chọn Tỉnh/Thành phố, Phường/Xã và nhập địa chỉ cụ thể.')
+      return
+    }
+
+    const parsedHeight = heightText.trim() ? Number(heightText) : undefined
+    const parsedWeight = weightText.trim() ? Number(weightText) : undefined
+    const formattedAddress = [form.streetAddress?.trim(), form.wardName, form.provinceName]
+      .filter(Boolean)
+      .join(', ')
+
+    const payloadBase: CreatePatientProfilePayload = {
+      ...form,
+      address: formattedAddress,
+      streetAddress: form.streetAddress?.trim(),
+      medicalHistory: form.medicalHistory?.trim() || undefined,
+      allergies: form.allergies?.trim() || undefined,
+      familyHistory: form.familyHistory?.trim() || null,
+      bloodGroup: form.bloodGroup || undefined,
+      height: parsedHeight && Number.isFinite(parsedHeight) ? parsedHeight : undefined,
+      weight: parsedWeight && Number.isFinite(parsedWeight) ? parsedWeight : undefined,
+      pregnancyStatus: form.gender === 'FEMALE' ? form.pregnancyStatus : null,
+      isBreastfeeding: form.gender === 'FEMALE' ? form.isBreastfeeding : null,
+    }
 
     try {
       setIsSubmitting(true)
       let res: PatientProfile
       if (initialData?.id && initialData.id !== 'self') {
-        res = await patientProfileService.updatePatientProfile(String(initialData.id), form)
+        res = await patientProfileService.updatePatientProfile(String(initialData.id), payloadBase)
         Alert.alert('Thành công', `Đã cập nhật thông tin cho ${res.fullName}.`)
       } else {
         const payload: CreatePatientProfilePayload = {
-          ...form,
+          ...payloadBase,
           isMainProfile:
             initialData?.id === 'self' ||
             initialData?.isMainProfile ||
@@ -399,15 +491,69 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
                 onChangeText={(val) => setForm((p) => ({ ...p, healthInsuranceNumber: val }))}
               />
 
+              {/* Địa chỉ: Tỉnh/TP & Phường/Xã (Select giống web) + Địa chỉ cụ thể */}
+              <View className="flex-row gap-3 mb-3.5">
+                <View className="flex-1">
+                  <Text className="text-xs font-semibold text-slate-700 mb-1.5">
+                    Tỉnh / Thành phố *
+                  </Text>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => {
+                      Keyboard.dismiss()
+                      setPickerMode('province')
+                    }}
+                    className="flex-row items-center justify-between border border-slate-200 rounded-lg px-3 h-[46px] bg-white"
+                  >
+                    <Text
+                      numberOfLines={1}
+                      className={`text-xs flex-1 mr-1 ${
+                        form.provinceName ? 'text-slate-800 font-medium' : 'text-slate-400'
+                      }`}
+                    >
+                      {form.provinceName || 'Chọn Tỉnh/Thành'}
+                    </Text>
+                    <Ionicons name="chevron-down" size={16} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+
+                <View className="flex-1">
+                  <Text className="text-xs font-semibold text-slate-700 mb-1.5">
+                    Phường / Xã *
+                  </Text>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    disabled={!form.provinceCode}
+                    onPress={() => {
+                      Keyboard.dismiss()
+                      setPickerMode('ward')
+                    }}
+                    className={`flex-row items-center justify-between border border-slate-200 rounded-lg px-3 h-[46px] ${
+                      form.provinceCode ? 'bg-white' : 'bg-slate-100'
+                    }`}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      className={`text-xs flex-1 mr-1 ${
+                        form.wardName ? 'text-slate-800 font-medium' : 'text-slate-400'
+                      }`}
+                    >
+                      {form.wardName || 'Chọn Phường/Xã'}
+                    </Text>
+                    <Ionicons name="chevron-down" size={16} color="#64748b" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
               <Input
-                label="Nơi thường trú / Địa chỉ"
-                placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP"
-                value={form.address}
-                onChangeText={(val) => setForm((p) => ({ ...p, address: val }))}
+                label="Địa chỉ cụ thể (Số nhà, tên đường, xóm...) *"
+                placeholder="Số nhà, đường, thôn/xóm..."
+                value={form.streetAddress}
+                onChangeText={(val) => setForm((p) => ({ ...p, streetAddress: val }))}
               />
 
               {/* Quan hệ với tài khoản */}
-              <View className="mb-6">
+              <View className="mb-5">
                 <Text className="text-xs font-semibold text-slate-700 mb-2">
                   Mối quan hệ với chủ tài khoản
                 </Text>
@@ -436,6 +582,350 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
                     )
                   })}
                 </View>
+              </View>
+
+              {/* Khảo sát thể trạng & Tiền sử sức khỏe (Tùy chọn) */}
+              <View className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 mb-4">
+                <View className="flex-row items-center justify-between mb-1">
+                  <Text className="text-xs font-bold text-slate-900">
+                    Thông tin thể trạng & Tiền sử sức khỏe
+                  </Text>
+                  <View className="bg-slate-200/70 px-2 py-0.5 rounded">
+                    <Text className="text-[10px] font-semibold text-slate-600">Tùy chọn</Text>
+                  </View>
+                </View>
+                <Text className="text-[11px] text-slate-500 mb-3.5">
+                  Giúp bác sĩ nắm bắt tiền sử y khoa và chẩn đoán chính xác hơn
+                </Text>
+
+                {/* Chiều cao, Cân nặng, Nhóm máu */}
+                <View className="flex-row gap-2.5">
+                  <View className="flex-1">
+                    <Input
+                      label="Chiều cao (cm)"
+                      placeholder="170"
+                      keyboardType="numeric"
+                      value={heightText}
+                      onChangeText={setHeightText}
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <Input
+                      label="Cân nặng (kg)"
+                      placeholder="65"
+                      keyboardType="numeric"
+                      value={weightText}
+                      onChangeText={setWeightText}
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-xs font-semibold text-slate-700 mb-1.5">Nhóm máu</Text>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => {
+                        Keyboard.dismiss()
+                        setPickerMode('bloodGroup')
+                      }}
+                      className="flex-row items-center justify-between border border-slate-200 rounded-lg px-2.5 h-[46px] bg-white mb-3.5"
+                    >
+                      <Text className={`text-xs ${form.bloodGroup ? 'text-slate-800 font-semibold' : 'text-slate-400'}`}>
+                        {form.bloodGroup || 'Chọn'}
+                      </Text>
+                      <Ionicons name="chevron-down" size={14} color="#64748b" />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {(() => {
+                  const h = Number(heightText)
+                  const w = Number(weightText)
+                  if (h > 50 && w > 10) {
+                    const bmi = +(w / ((h / 100) * (h / 100))).toFixed(1)
+                    const label =
+                      bmi < 18.5
+                        ? 'Thiếu cân'
+                        : bmi < 23
+                          ? 'Thể trạng bình thường'
+                          : bmi < 25
+                            ? 'Thừa cân nhẹ (Tiền béo phì)'
+                            : 'Béo phì'
+                    return (
+                      <View className="bg-white border border-slate-200 rounded-lg px-3 py-2 mb-3.5 flex-row items-center justify-between">
+                        <Text className="text-xs text-slate-600 font-medium">Chỉ số BMI: <Text className="font-bold text-slate-900">{bmi}</Text></Text>
+                        <Text className="text-xs font-semibold text-emerald-700">{label}</Text>
+                      </View>
+                    )
+                  }
+                  return null
+                })()}
+
+                <Input
+                  label="Tiền sử bệnh lý mạn tính"
+                  placeholder="Ví dụ: Tăng huyết áp 3 năm, Đái tháo đường type 2..."
+                  value={form.medicalHistory}
+                  onChangeText={(val) => setForm((p) => ({ ...p, medicalHistory: val }))}
+                />
+                <View className="flex-row flex-wrap gap-1.5 -mt-1.5 mb-3.5">
+                  {[
+                    'Tăng huyết áp',
+                    'Đái tháo đường',
+                    'Tim mạch',
+                    'Đau dạ dày / Trào ngược',
+                    'Hen suyễn',
+                    'Thoái hóa khớp',
+                    'Rối loạn mỡ máu',
+                    'Viêm gan B',
+                  ].map((item) => {
+                    const curVal = form.medicalHistory || ''
+                    const selected = curVal.includes(item)
+                    return (
+                      <TouchableOpacity
+                        key={item}
+                        activeOpacity={0.7}
+                        onPress={() => {
+                          setForm((prev) => {
+                            const cur = prev.medicalHistory || ''
+                            const escaped = item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+                            const updated = cur.includes(item)
+                              ? cur.replace(new RegExp(`(^|,\\s*)${escaped}`, 'g'), '').replace(/^,\s*/, '').trim()
+                              : cur
+                                ? `${cur}, ${item}`
+                                : item
+                            return { ...prev, medicalHistory: updated }
+                          })
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border ${
+                          selected ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-slate-200'
+                        }`}
+                      >
+                        <Text className={`text-[11px] font-medium ${selected ? 'text-emerald-800 font-semibold' : 'text-slate-600'}`}>
+                          {selected ? item : `+ ${item}`}
+                        </Text>
+                      </TouchableOpacity>
+                    )
+                  })}
+                </View>
+
+                <Input
+                  label="Tiền sử dị ứng (Thuốc, thức ăn, thời tiết...)"
+                  placeholder="Ví dụ: Dị ứng Penicillin, dị ứng hải sản..."
+                  value={form.allergies}
+                  onChangeText={(val) => setForm((p) => ({ ...p, allergies: val }))}
+                />
+                <View className="flex-row flex-wrap gap-1.5 -mt-1.5 mb-3.5">
+                  {[
+                    'Không có tiền sử dị ứng',
+                    'Kháng sinh Penicillin / Amoxicillin',
+                    'Kháng viêm NSAID (Aspirin, Ibuprofen)',
+                    'Hải sản / Tôm cua',
+                    'Phấn hoa / Bụi nhà',
+                    'Thuốc cản quang / Thuốc tê',
+                  ].map((item) => {
+                    const curVal = form.allergies || ''
+                    const selected = curVal.includes(item)
+                    return (
+                      <TouchableOpacity
+                        key={item}
+                        activeOpacity={0.7}
+                        onPress={() => {
+                          setForm((prev) => {
+                            if (item === 'Không có tiền sử dị ứng') {
+                              return {
+                                ...prev,
+                                allergies: prev.allergies === item ? '' : item,
+                              }
+                            }
+                            const cur = (prev.allergies || '').replace('Không có tiền sử dị ứng', '').trim()
+                            const escaped = item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+                            const updated = cur.includes(item)
+                              ? cur.replace(new RegExp(`(^|,\\s*)${escaped}`, 'g'), '').replace(/^,\s*/, '').trim()
+                              : cur
+                                ? `${cur}, ${item}`
+                                : item
+                            return { ...prev, allergies: updated }
+                          })
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border ${
+                          selected ? 'bg-amber-50 border-amber-400' : 'bg-white border-slate-200'
+                        }`}
+                      >
+                        <Text className={`text-[11px] font-medium ${selected ? 'text-amber-900 font-semibold' : 'text-slate-600'}`}>
+                          {selected ? item : `+ ${item}`}
+                        </Text>
+                      </TouchableOpacity>
+                    )
+                  })}
+                </View>
+
+                <Input
+                  label="Tiền sử bệnh trong gia đình"
+                  placeholder="Ví dụ: Bố mắc đái tháo đường..."
+                  value={form.familyHistory ?? ''}
+                  onChangeText={(val) => setForm((p) => ({ ...p, familyHistory: val }))}
+                />
+                <View className="flex-row flex-wrap gap-1.5 -mt-1.5 mb-3.5">
+                  {['Không ghi nhận', 'Tim mạch', 'Đái tháo đường', 'Ung thư', 'Đột quỵ'].map((item) => {
+                    const current = (form.familyHistory || '').split(', ').filter(Boolean)
+                    const selected = current.includes(item)
+                    return (
+                      <TouchableOpacity
+                        key={item}
+                        activeOpacity={0.7}
+                        onPress={() => {
+                          if (item === 'Không ghi nhận') {
+                            setForm((p) => ({ ...p, familyHistory: p.familyHistory === item ? '' : item }))
+                            return
+                          }
+                          const next = current.filter((v) => v !== 'Không ghi nhận')
+                          const updated = selected ? next.filter((v) => v !== item) : [...next, item]
+                          setForm((p) => ({ ...p, familyHistory: updated.join(', ') }))
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border ${
+                          selected ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-slate-200'
+                        }`}
+                      >
+                        <Text className={`text-[11px] font-medium ${selected ? 'text-emerald-800 font-semibold' : 'text-slate-600'}`}>
+                          {selected ? item : `+ ${item}`}
+                        </Text>
+                      </TouchableOpacity>
+                    )
+                  })}
+                </View>
+
+                {/* Hút thuốc lá */}
+                <View className="mb-3">
+                  <Text className="text-xs font-semibold text-slate-700 mb-1.5">Hút thuốc lá</Text>
+                  <View className="flex-row flex-wrap gap-1.5">
+                    {[
+                      { key: 'NEVER', label: 'Không hút thuốc' },
+                      { key: 'FORMER', label: 'Đã ngừng hút' },
+                      { key: 'OCCASIONAL', label: 'Thỉnh thoảng' },
+                      { key: 'DAILY', label: 'Hằng ngày' },
+                    ].map((opt) => {
+                      const active = form.smokingStatus === opt.key
+                      return (
+                        <TouchableOpacity
+                          key={opt.key}
+                          onPress={() => setForm((p) => ({ ...p, smokingStatus: active ? null : opt.key }))}
+                          className={`px-2.5 py-1.5 rounded-lg border ${
+                            active ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200'
+                          }`}
+                        >
+                          <Text className={`text-[11px] ${active ? 'text-emerald-800 font-bold' : 'text-slate-600'}`}>
+                            {opt.label}
+                          </Text>
+                        </TouchableOpacity>
+                      )
+                    })}
+                  </View>
+                </View>
+
+                {/* Sử dụng rượu bia */}
+                <View className="mb-3">
+                  <Text className="text-xs font-semibold text-slate-700 mb-1.5">Sử dụng rượu bia</Text>
+                  <View className="flex-row flex-wrap gap-1.5">
+                    {[
+                      { key: 'NEVER', label: 'Không sử dụng' },
+                      { key: 'OCCASIONAL', label: 'Thỉnh thoảng' },
+                      { key: 'FREQUENT', label: 'Thường xuyên' },
+                    ].map((opt) => {
+                      const active = form.alcoholUse === opt.key
+                      return (
+                        <TouchableOpacity
+                          key={opt.key}
+                          onPress={() => setForm((p) => ({ ...p, alcoholUse: active ? null : opt.key }))}
+                          className={`px-2.5 py-1.5 rounded-lg border ${
+                            active ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200'
+                          }`}
+                        >
+                          <Text className={`text-[11px] ${active ? 'text-emerald-800 font-bold' : 'text-slate-600'}`}>
+                            {opt.label}
+                          </Text>
+                        </TouchableOpacity>
+                      )
+                    })}
+                  </View>
+                </View>
+
+                {/* Mức độ vận động */}
+                <View className={form.gender === 'FEMALE' ? 'mb-3' : 'mb-0'}>
+                  <Text className="text-xs font-semibold text-slate-700 mb-1.5">Mức độ vận động</Text>
+                  <View className="flex-row flex-wrap gap-1.5">
+                    {[
+                      { key: 'LOW', label: 'Ít vận động' },
+                      { key: 'MODERATE', label: 'Vận động trung bình' },
+                      { key: 'HIGH', label: 'Vận động thường xuyên' },
+                    ].map((opt) => {
+                      const active = form.activityLevel === opt.key
+                      return (
+                        <TouchableOpacity
+                          key={opt.key}
+                          onPress={() => setForm((p) => ({ ...p, activityLevel: active ? null : opt.key }))}
+                          className={`px-2.5 py-1.5 rounded-lg border ${
+                            active ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200'
+                          }`}
+                        >
+                          <Text className={`text-[11px] ${active ? 'text-emerald-800 font-bold' : 'text-slate-600'}`}>
+                            {opt.label}
+                          </Text>
+                        </TouchableOpacity>
+                      )
+                    })}
+                  </View>
+                </View>
+
+                {/* Thai kỳ & cho con bú (chỉ hiện khi Nữ) */}
+                {form.gender === 'FEMALE' && (
+                  <View className="pt-3 mt-1 border-t border-slate-200">
+                    <Text className="text-xs font-bold text-slate-800 mb-2">Thai kỳ & cho con bú</Text>
+                    <Text className="text-xs font-semibold text-slate-700 mb-1.5">Tình trạng thai kỳ</Text>
+                    <View className="flex-row flex-wrap gap-1.5 mb-3">
+                      {[
+                        { key: 'NOT_PREGNANT', label: 'Không mang thai' },
+                        { key: 'PREGNANT', label: 'Đang mang thai' },
+                        { key: 'PLANNING', label: 'Dự định mang thai' },
+                      ].map((opt) => {
+                        const active = form.pregnancyStatus === opt.key
+                        return (
+                          <TouchableOpacity
+                            key={opt.key}
+                            onPress={() => setForm((p) => ({ ...p, pregnancyStatus: active ? null : opt.key }))}
+                            className={`px-2.5 py-1.5 rounded-lg border ${
+                              active ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200'
+                            }`}
+                          >
+                            <Text className={`text-[11px] ${active ? 'text-emerald-800 font-bold' : 'text-slate-600'}`}>
+                              {opt.label}
+                            </Text>
+                          </TouchableOpacity>
+                        )
+                      })}
+                    </View>
+
+                    <Text className="text-xs font-semibold text-slate-700 mb-1.5">Đang cho con bú</Text>
+                    <View className="flex-row gap-2">
+                      {[
+                        { value: true, label: 'Có' },
+                        { value: false, label: 'Không' },
+                      ].map((opt) => {
+                        const active = form.isBreastfeeding === opt.value
+                        return (
+                          <TouchableOpacity
+                            key={opt.label}
+                            onPress={() => setForm((p) => ({ ...p, isBreastfeeding: active ? null : opt.value }))}
+                            className={`px-3 py-1.5 rounded-lg border ${
+                              active ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200'
+                            }`}
+                          >
+                            <Text className={`text-[11px] ${active ? 'text-emerald-800 font-bold' : 'text-slate-600'}`}>
+                              {opt.label}
+                            </Text>
+                          </TouchableOpacity>
+                        )
+                      })}
+                    </View>
+                  </View>
+                )}
               </View>
 
             </ScrollView>
@@ -468,6 +958,65 @@ export const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
         visible={showScanner}
         onClose={() => setShowScanner(false)}
         onSuccess={handleCccdScanned}
+      />
+
+      {/* Sub-modal: Select Tỉnh/Thành phố, Phường/Xã, Nhóm máu */}
+      <SelectModal
+        visible={pickerMode !== null}
+        onClose={() => setPickerMode(null)}
+        title={
+          pickerMode === 'province'
+            ? 'Chọn Tỉnh / Thành phố'
+            : pickerMode === 'ward'
+              ? 'Chọn Phường / Xã'
+              : 'Chọn nhóm máu'
+        }
+        searchPlaceholder={
+          pickerMode === 'province'
+            ? 'Tìm Tỉnh / Thành phố...'
+            : pickerMode === 'ward'
+              ? 'Tìm Phường / Xã...'
+              : 'Tìm nhóm máu...'
+        }
+        selectedId={
+          pickerMode === 'province'
+            ? form.provinceCode
+            : pickerMode === 'ward'
+              ? form.wardCode
+              : form.bloodGroup
+        }
+        options={
+          pickerMode === 'province'
+            ? provincesList.map((p) => ({ id: p.code, title: p.name }))
+            : pickerMode === 'ward'
+              ? wardsList.map((w) => ({ id: w.code, title: w.name }))
+              : ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => ({
+                  id: bg,
+                  title: bg,
+                }))
+        }
+        onSelect={(option) => {
+          if (pickerMode === 'province') {
+            setForm((p) => ({
+              ...p,
+              provinceCode: String(option.id),
+              provinceName: option.title,
+              wardCode: '',
+              wardName: '',
+            }))
+          } else if (pickerMode === 'ward') {
+            setForm((p) => ({
+              ...p,
+              wardCode: String(option.id),
+              wardName: option.title,
+            }))
+          } else if (pickerMode === 'bloodGroup') {
+            setForm((p) => ({
+              ...p,
+              bloodGroup: String(option.id),
+            }))
+          }
+        }}
       />
     </>
   )

@@ -34,7 +34,6 @@ export interface PayosDeepLinkModalProps {
   appointmentId: string
   paymentData: PayosCreatePaymentResponse | null
   onPaymentSuccess: () => void
-  showDemoAction?: boolean
 }
 
 export function PayosDeepLinkModal({
@@ -43,13 +42,11 @@ export function PayosDeepLinkModal({
   appointmentId,
   paymentData,
   onPaymentSuccess,
-  showDemoAction = true,
 }: PayosDeepLinkModalProps) {
   const insets = useSafeAreaInsets()
   const { height } = useWindowDimensions()
   const modalHeight = Math.min(height * 0.92, height - insets.top - 12)
   const [copiedField, setCopiedField] = useState<string | null>(null)
-  const [isChecking, setIsChecking] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const openingBankRef = useRef(false)
   const [countdown, setCountdown] = useState(0)
@@ -88,7 +85,6 @@ export function PayosDeepLinkModal({
     const session = ++sessionRef.current
     successHandledRef.current = false
     setIsSuccess(false)
-    setIsChecking(false)
     if (!visible || !appointmentId) return
     let disposed = false
     let inFlight = false
@@ -172,27 +168,6 @@ export function PayosDeepLinkModal({
     }
   }
 
-  // Explicit demo action: no real bank transfer is required.
-  const handleSimulateDemoPay = async () => {
-    if (isChecking || !appointmentId || successHandledRef.current) return
-    const session = sessionRef.current
-    setIsChecking(true)
-    try {
-      await paymentService.simulateSuccess(paymentData?.paymentId || appointmentId)
-      if (session !== sessionRef.current || successHandledRef.current) return
-      const result = await paymentService.checkPaymentStatus(appointmentId)
-      if (!result.isPaid) throw new Error('Payment not confirmed')
-      if (session !== sessionRef.current || successHandledRef.current) return
-      successHandledRef.current = true
-      setIsSuccess(true)
-      if (pollingRef.current) clearInterval(pollingRef.current)
-      successCallbackRef.current()
-    } catch {
-      Alert.alert('Lỗi mô phỏng', 'Không thể mô phỏng thanh toán, vui lòng thử lại.')
-    } finally {
-      if (session === sessionRef.current) setIsChecking(false)
-    }
-  }
 
   // Mở checkoutUrl trình duyệt
   const handleOpenCheckoutUrl = async () => {
@@ -305,11 +280,8 @@ export function PayosDeepLinkModal({
 
               {/* KHỐI 2: MÃ QR VIETQR PAYOS */}
               <View className="bg-primary-50/50 border border-primary-200/80 rounded-2xl p-4 mb-4 items-center shadow-xs">
-                <View className="flex-row items-center justify-between w-full mb-2.5 px-1">
+                <View className="flex-row items-center justify-center w-full mb-2.5 px-1">
                   <VietQrLogo width={85} height={26} />
-                  <View className="bg-primary-100/90 px-2.5 py-0.5 rounded-full border border-primary-200">
-                    <Text className="text-[10px] font-bold text-primary-800">Napas 247</Text>
-                  </View>
                 </View>
 
                 <View className="p-3 bg-white border border-slate-200 rounded-xl shadow-xs">
@@ -422,24 +394,7 @@ export function PayosDeepLinkModal({
                 </View>
               </View>
 
-              {/* Explicit test action, separate from automatic real payment reconciliation. */}
               <View className="space-y-2">
-                {showDemoAction && <TouchableOpacity
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityLabel="Test thanh toán mô phỏng"
-                  onPress={handleSimulateDemoPay}
-                  disabled={isChecking}
-                  className="bg-primary-600 py-3 rounded-xl items-center justify-center flex-row shadow-sm"
-                >
-                  <Ionicons name="flash-outline" size={16} color="#ffffff" className="mr-1.5" />
-                  <Text className="text-white  text-sm">
-                    {isChecking ? 'Đang mô phỏng...' : 'Test thanh toán (mô phỏng)'}
-                  </Text>
-                  {isChecking && <ActivityIndicator size="small" color="#ffffff" className="ml-2" />}
-                </TouchableOpacity>}
-
-
                 {Boolean(paymentData?.checkoutUrl) && (
                   <TouchableOpacity
                     activeOpacity={0.8}
@@ -447,7 +402,6 @@ export function PayosDeepLinkModal({
                     disabled={countdown <= 0}
                     className="bg-white border border-slate-300 py-2.5 rounded-xl items-center justify-center flex-row"
                   >
-                    <Ionicons name="open-outline" size={15} color="#475569" className="mr-1.5" />
                     <Text className="text-slate-700 font-bold text-xs">
                       Mở cổng thanh toán PayOS trên trình duyệt
                     </Text>

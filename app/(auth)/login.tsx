@@ -17,8 +17,7 @@ import { loginSchema, LoginFormValues } from '@/utils/validation'
 import { authService } from '@/services/authService'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useBookingStore } from '@/store/useBookingStore'
-import { Input, ScreenShell, ZaloLogo } from '@/components/common'
-import { ZaloLoginModal } from '@/components/auth'
+import { Input, ScreenShell } from '@/components/common'
 import { useGoogleLogin } from '@/hooks/useGoogleLogin'
 
 export default function LoginScreen() {
@@ -29,7 +28,6 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false)
   const { loginWithGoogle, googleLoading } = useGoogleLogin()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [zaloModalVisible, setZaloModalVisible] = useState(false)
 
 
   const {
@@ -219,8 +217,8 @@ export default function LoginScreen() {
               </Text>
             </View>
 
-            {/* Hàng nút Social Logins: Google, Zalo */}
-            <View className="flex-row justify-center items-center gap-4 mb-8">
+            {/* Hàng nút Social Logins: Google */}
+            <View className="flex-row justify-center items-center mb-8">
               {/* Google */}
               <TouchableOpacity
                 activeOpacity={0.8}
@@ -232,16 +230,6 @@ export default function LoginScreen() {
                 className="w-28 h-14 bg-white rounded-lg border border-slate-200 shadow-xs items-center justify-center active:bg-slate-50"
               >
                 <Ionicons name="logo-google" size={26} color="#ea4335" />
-              </TouchableOpacity>
-
-              {/* Zalo */}
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => setZaloModalVisible(true)}
-                disabled={loading || googleLoading}
-                className="w-28 h-14 bg-white rounded-lg border border-slate-200 shadow-xs items-center justify-center active:bg-slate-50"
-              >
-                <ZaloLogo size={32} />
               </TouchableOpacity>
             </View>
 
@@ -273,25 +261,6 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      <ZaloLoginModal
-        visible={zaloModalVisible}
-        onClose={() => setZaloModalVisible(false)}
-        onSuccess={() => {
-          const hasDraft = Boolean(
-            (draft.doctor || draft.healthPackage || draft.specialtyService || draft.specialty) &&
-            draft.date &&
-            draft.slot
-          )
-          if (hasDraft) {
-            router.replace('/booking/patient-info')
-          } else if (router.canGoBack()) {
-            router.back()
-          } else {
-            router.replace('/(tabs)')
-          }
-        }}
-      />
     </ScreenShell>
   )
 }

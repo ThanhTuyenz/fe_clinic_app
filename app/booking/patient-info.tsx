@@ -393,7 +393,6 @@ export default function PatientInfoScreen() {
           <Button
             title="Xác nhận"
             onPress={handleConfirm}
-            isLoading={submitting}
             disabled={submitting || loadingProfiles || profilesError || !profileList.some((profile) => String(profile.id) === selectedProfileId)}
             className="py-3 rounded-lg w-full"
           />

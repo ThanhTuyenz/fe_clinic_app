@@ -21,7 +21,7 @@ import { canJoinTelehealth } from '../../src/services/telehealthService'
 export default function AppointmentsScreen() {
   const router = useRouter()
   const { isAuthenticated } = useAuthStore()
-  const [tab, setTab] = useState<'upcoming' | 'history'>('upcoming')
+  const [tab, setTab] = useState<'all' | 'upcoming' | 'history'>('upcoming')
 
   const { data: appointments = [], isLoading, isError, refetch, isRefetching } = useMyAppointments()
 
@@ -30,15 +30,10 @@ export default function AppointmentsScreen() {
     return s === 'HOLD' || s === 'CONFIRMED' || s === 'CHECKED_IN' || s === 'PENDING'
   }
 
-  const isHistory = (status?: string) => {
-    const s = (status || '').toUpperCase()
-    return s === 'COMPLETED' || s === 'CANCELLED'
-  }
-
   const upcomingList = appointments.filter((a) => isUpcoming(a.status))
-  const historyList = appointments.filter((a) => isHistory(a.status))
+  const historyList = appointments.filter((a) => !isUpcoming(a.status))
 
-  const displayedList = tab === 'upcoming' ? upcomingList : historyList
+  const displayedList = tab === 'all' ? appointments : tab === 'upcoming' ? upcomingList : historyList
 
   const statusMeta = (rawStatus?: string) => {
     const status = (rawStatus || '').toUpperCase()
@@ -245,40 +240,32 @@ export default function AppointmentsScreen() {
     <ScreenShell title="Lịch hẹn của tôi">
       <View className="flex-1 bg-slate-50">
         {/* Tabs Filter */}
-        <View className="flex-row px-4 py-2.5 bg-white border-b border-slate-200/80">
-          <TouchableOpacity
-            onPress={() => setTab('upcoming')}
-            className={`flex-1 py-2 rounded-lg items-center mr-1.5 border ${
-              tab === 'upcoming'
-                ? 'bg-slate-900 border-slate-900'
-                : 'bg-white border-slate-200'
-            }`}
-          >
-            <Text
-              className={`text-xs font-bold ${
-                tab === 'upcoming' ? 'text-white' : 'text-slate-600'
+        <View className="flex-row gap-2 px-4 py-2.5 bg-white border-b border-slate-200/80">
+          {(
+            [
+              ['all', `Tất cả (${appointments.length})`],
+              ['upcoming', `Sắp tới (${upcomingList.length})`],
+              ['history', `Lịch sử (${historyList.length})`],
+            ] as const
+          ).map(([key, label]) => (
+            <TouchableOpacity
+              key={key}
+              onPress={() => setTab(key)}
+              className={`flex-1 py-2 rounded-lg items-center border ${
+                tab === key
+                  ? 'bg-slate-900 border-slate-900'
+                  : 'bg-white border-slate-200'
               }`}
             >
-              Sắp tới ({upcomingList.length})
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setTab('history')}
-            className={`flex-1 py-2 rounded-lg items-center ml-1.5 border ${
-              tab === 'history'
-                ? 'bg-slate-900 border-slate-900'
-                : 'bg-white border-slate-200'
-            }`}
-          >
-            <Text
-              className={`text-xs font-bold ${
-                tab === 'history' ? 'text-white' : 'text-slate-600'
-              }`}
-            >
-              Lịch sử ({historyList.length})
-            </Text>
-          </TouchableOpacity>
+              <Text
+                className={`text-xs font-bold ${
+                  tab === key ? 'text-white' : 'text-slate-600'
+                }`}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
         {/* List */}

@@ -185,7 +185,6 @@ export default function HomeScreen() {
             onRetry={() => { if (recommendations.profilesError) void recommendations.retryProfiles(); else void profileRecs.refetch() }}
             profiles={recommendations.profiles}
             profileId={recommendations.profileId}
-            onSelectProfile={recommendations.selectProfile}
             trackingToken={profileRecs.data?.trackingToken}
             onSelectPackage={handleSelectRecommendedPackage}
           />
